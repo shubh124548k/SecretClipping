@@ -1,28 +1,26 @@
-# SecretClipping staged website — cleaned brand and download draft
+# SecretClipping website — brand/download source
 
-This directory is an independent static website. It is **not** part of the local SecretClipping application frontend, backend, API, processing engine or build. Nothing here is published or deployed.
+This directory is an independent static website. It is **not** part of the local SecretClipping application frontend, backend, API, processing engine or build.
 
-## What changed in this staged draft
+## What this website provides
 
-- The user-facing brand is consistently SecretClipping. Legacy `NeonClipping` / `Neon Clipping` wording was removed from all visible page copy, headings, descriptions, buttons, documentation, FAQ, credits and download text.
-- The old generic slogan was replaced with `THE LOCAL AI THAT UNDERSTANDS YOUR ENTIRE VIDEO.` and the supporting full-timeline/local-processing message.
-- The Download section was reduced to one primary Windows download, four short start steps, brief system requirements and an honest local-build status.
-- Build ID, ZIP filename, SHA-256, file size, file counts, staging jargon, reference scripts, installer internals and developer verification reports were removed from user-facing copy.
-- All legacy GitHub links were removed from the user-facing page. No external URL is present in the HTML source.
-- The existing crystal/glass CSS layers, navigation destinations, accessible disclosure controls and client-side documentation search were preserved.
-- Verification details remain in this internal README and in `staged-release.json`, not in the normal user experience.
+- The user-facing brand is consistently SecretClipping. Legacy `NeonClipping` / `Neon Clipping` wording was removed from visible page copy, headings, descriptions, buttons, documentation, FAQ, credits and download text.
+- The official positioning is `THE LOCAL AI THAT UNDERSTANDS YOUR ENTIRE VIDEO.` with the supporting full-timeline/local-processing message.
+- The Download section provides one primary Windows download, four short start steps, brief system requirements and an honest build status.
+- Build ID, ZIP filename, SHA-256, file size, file counts, staging jargon, reference scripts, installer internals and developer verification reports are not shown in normal user-facing copy.
+- The website makes no external network requests. The only external anchor is the verified GitHub Release download for the Windows ZIP.
+- The existing crystal/glass CSS layers, navigation destinations, accessible disclosure controls and client-side documentation search are preserved.
+- Verification details remain in this internal README and in `staged-release.json`.
 
 ## Internal release truth
 
-This remains a local verification draft:
-
-- The only Windows artifact is the verified staged ZIP `downloads/SecretClipping-3.0.2-staged-20261130T050814.zip`.
-- Its locally computed size is `263,796,438 bytes`; SHA-256 is `0E321D3177AE25575252CD064B4A5AB1DF4D4E76EC446EC4ED517334253A2C72`. These values are recorded in `staged-release.json`.
-- `staged-release.json` keeps `status=staged_not_published`, `published=false` and `activated=false`.
-- The public GitHub release remains **v1.1.0**. Its only public assets are the three historical scripts `NeonClipping-Setup.bat`, `install.ps1` and `install.sh`. They are compatibility facts recorded here for maintainers; they are not links or competing downloads on the cleaned page.
-- A manifest-driven automatic updater prototype was verified only against an isolated local release server. It is not production-ready, has no public hosting, credentials or signing identity, and is not offered as a public download. The cleaned page says only that automatic updates are not active in this local build.
-- No public ZIP, MSI, EXE or update package is claimed. No production updater daemon was activated.
-- No Ollama package, NVIDIA component or model download is part of the staged ZIP, and the cleaned user-facing copy does not present Ollama as a requirement.
+- The Windows artifact is `SecretClipping-3.0.2-staged-20261130T050814.zip`.
+- Its verified size is `263,796,438 bytes`; SHA-256 is `0E321D3177AE25575252CD064B4A5AB1DF4D4E76EC446EC4ED517334253A2C72`. These values are recorded in `staged-release.json`.
+- Published GitHub Release: `https://github.com/shubh124548k/SecretClipping/releases/tag/v3.0.2`
+- Verified direct download URL: `https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.2/SecretClipping-3.0.2-staged-20261130T050814.zip`
+- `staged-release.json` records the published GitHub release metadata and keeps `activated=false` (no auto-update activation/signing).
+- The 263 MB ZIP is not committed to Git; it is published only as the GitHub Release asset.
+- No Ollama package, NVIDIA component or model download is part of the ZIP, and the user-facing copy does not present Ollama as a requirement.
 
 ## Files
 

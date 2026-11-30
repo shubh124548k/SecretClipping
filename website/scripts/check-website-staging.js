@@ -27,8 +27,7 @@ const REQUIRED_VISIBLE_PHRASES = [
   'extract the zip',
   'start secretclipping.bat',
   'system requirements',
-  'not published',
-  'local verification build'
+  'verified github release asset'
 ];
 
 const FORBIDDEN_VISIBLE_TERMS = [
@@ -202,19 +201,25 @@ function run() {
   }
   check('Staged metadata parses', staged !== null);
   if (staged) {
-    STAGED_ZIP_URL = String(staged.local_url || '');
-    check('Staged release remains inactive',
-      staged.status === 'staged_not_published' && staged.published === false && staged.activated === false,
+    STAGED_ZIP_URL = String(staged.download_url || staged.local_url || '');
+    const expectedReleaseUrl = String(staged.release_url || '');
+    const localZipRef = String(staged.local_url || '');
+    const published = staged.published === true && staged.status === 'published_github_release';
+    check('Staged release metadata state is valid',
+      (staged.status === 'staged_not_published' && staged.published === false && staged.activated === false) ||
+      (published && staged.activated === false && /^https:\/\/github\.com\/.+\/releases\/download\/.+\.zip$/i.test(STAGED_ZIP_URL)),
       String(staged.status));
 
-    const zipPath = path.resolve(ROOT, STAGED_ZIP_URL);
-    check('Staged ZIP file exists', fs.existsSync(zipPath), rel(zipPath));
-    if (fs.existsSync(zipPath)) {
-      const bytes = fs.readFileSync(zipPath);
-      const digest = crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase();
-      check('Staged ZIP size matches metadata', bytes.length === Number(staged.size_bytes),
-        bytes.length + ' bytes');
-      check('Staged ZIP SHA-256 matches metadata', digest === String(staged.sha256).toUpperCase(), digest);
+    const zipPath = localZipRef ? path.resolve(ROOT, localZipRef) : '';
+    if (zipPath) {
+      check('Local staged ZIP file exists when referenced', fs.existsSync(zipPath), rel(zipPath));
+      if (fs.existsSync(zipPath)) {
+        const bytes = fs.readFileSync(zipPath);
+        const digest = crypto.createHash('sha256').update(bytes).digest('hex').toUpperCase();
+        check('Staged ZIP size matches metadata', bytes.length === Number(staged.size_bytes),
+          bytes.length + ' bytes');
+        check('Staged ZIP SHA-256 matches metadata', digest === String(staged.sha256).toUpperCase(), digest);
+      }
     }
 
     const primary = anchors.filter(function (anchor) {
@@ -228,6 +233,10 @@ function run() {
     });
     check('No secondary ZIP download anchors', otherZipAnchors.length === 0,
       otherZipAnchors.length ? otherZipAnchors.map(function (a) { return a.href; }).join(', ') : 'one ZIP anchor');
+
+    if (published) {
+      check('Published release URL recorded', /^https:\/\/github\.com\/.+\/releases\/tag\/.+/.test(expectedReleaseUrl), expectedReleaseUrl);
+    }
   }
 
   REQUIRED_VISIBLE_PHRASES.forEach(function (phrase) {
@@ -240,11 +249,14 @@ function run() {
   check('No legacy or developer detail in user-facing copy', forbidden.length === 0,
     forbidden.length ? forbidden.join(', ') : 'visible copy inspected');
 
+  const allowedExternal = new Set([STAGED_ZIP_URL].filter(function (u) {
+    return /^https:\/\/github\.com\/.+\/releases\/download\/.+\.zip$/i.test(u);
+  }));
   const externalAnchors = anchors
-    .filter(function (anchor) { return isExternalUrl(anchor.href); })
+    .filter(function (anchor) { return isExternalUrl(anchor.href) && !allowedExternal.has(anchor.href); })
     .map(function (anchor) { return anchor.href; });
   check('No external download or legacy links', externalAnchors.length === 0,
-    externalAnchors.length ? externalAnchors.join(', ') : 'zero external anchors');
+    externalAnchors.length ? externalAnchors.join(', ') : (allowedExternal.size ? 'verified release download allowed' : 'zero external anchors'));
 
   check('Build status section present',
     /<section\b[^>]*\bdata-build-status\b[^>]*>[\s\S]*?<\/section>/i.test(html));
@@ -256,15 +268,16 @@ function run() {
     }));
 
   check('Internal README records actual artifact truth',
-    normalizedReadme.includes('v1.1.0') &&
-    normalizedReadme.includes('neonclipping-setup.bat') &&
-    normalizedReadme.includes('isolated local release server') &&
+    normalizedReadme.includes('github release') &&
     normalizedReadme.includes('node --check') &&
     normalizedReadme.includes('node scripts/check-website-staging.js'));
   if (staged) {
     check('Internal README records ZIP hash and size',
       normalizedReadme.includes(String(staged.sha256).toLowerCase()) &&
       normalizedReadme.includes(Number(staged.size_bytes).toLocaleString('en-US')));
+    if (staged.published === true) {
+      check('Internal README records release URL', normalizedReadme.includes(String(staged.release_url || '').toLowerCase()));
+    }
   }
 
   const downloadLike = /download|setup script|powershell script|shell script|installer|\bzip\b|\bmsi\b|\bexe\b|update package|updater/i;

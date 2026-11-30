@@ -1,18 +1,20 @@
 {
   "schema_version": 1,
-  "status": "staged_not_published",
-  "published": false,
+  "status": "published_github_release",
+  "published": true,
   "activated": false,
-  "label": "SecretClipping staged Windows portable package",
+  "label": "SecretClipping Windows portable package",
   "version": "3.0.2",
   "build_id": "staged-3.0.2-20261130T050814Z",
   "generated_utc": "2026-11-30T05:15:14Z",
   "artifact_filename": "SecretClipping-3.0.2-staged-20261130T050814.zip",
   "local_url": "./downloads/SecretClipping-3.0.2-staged-20261130T050814.zip",
+  "download_url": "https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.2/SecretClipping-3.0.2-staged-20261130T050814.zip",
+  "release_url": "https://github.com/shubh124548k/SecretClipping/releases/tag/v3.0.2",
   "sha256": "0E321D3177AE25575252CD064B4A5AB1DF4D4E76EC446EC4ED517334253A2C72",
   "size_bytes": 263796438,
   "package_file_count": 6948,
   "candidate_manifest_file_count": 6945,
   "candidate_tree_sha256": "76BCA7D387038D5A5BBE124E24F9CC5C0F865FB096C692CD9E41C2CE1349AB01",
-  "notes": "Staged local verification artifact only. No production hosting, publication, update activation or signing."
+  "notes": "Verified ZIP published as GitHub Release v3.0.2 asset. No Netlify deployment, no auto-update activation, no ZIP committed to Git."
 }
