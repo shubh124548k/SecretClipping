@@ -98,6 +98,46 @@ class Ladder(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
+    def test_no_supporting_handlers_gives_readable_network_detail(self):
+        from yt_dlp.networking.exceptions import NoSupportingHandlers, UnsupportedRequest
+
+        class H:
+            RH_NAME = 'websockets'
+
+        err = NoSupportingHandlers(
+            [UnsupportedRequest('Unsupported url scheme: "https"', handler=H())],
+            [RuntimeError('boom requests'), RuntimeError('boom urllib')],
+        )
+
+        FakeYT.rule = staticmethod(lambda o: (_ for _ in ()).throw(err))
+        with self.assertRaises(RuntimeError) as c:
+            ytdl.YDL({}).extract_info('u', download=False)
+        msg = str(c.exception)
+        self.assertIn('network connection failed', msg.lower())
+        self.assertIn('Unsupported url scheme: "https"', msg)
+        self.assertIn('websockets', msg)
+        self.assertIn('RuntimeError: boom requests', msg)
+        self.assertIn('RuntimeError: boom urllib', msg)
+        # NoSupportingHandlers is not a bot block and retrying variants won't help.
+        self.assertEqual(len(FakeYT.calls), 1)
+
+    def test_no_supporting_handlers_on_non_default_variant_falls_through(self):
+        from yt_dlp.networking.exceptions import NoSupportingHandlers, UnsupportedRequest
+
+        class H:
+            RH_NAME = 'websockets'
+
+        err = NoSupportingHandlers([UnsupportedRequest('Unsupported url scheme: "https"', handler=H())], [])
+
+        def rule(o):
+            if 'cookiesfrombrowser' in o:
+                raise err
+            return {'title': 'ok'}
+
+        FakeYT.rule = staticmethod(rule)
+        with mock.patch.dict(os.environ, {'NEONCLIPPING_COOKIES_BROWSER': 'chrome'}):
+            self.assertEqual(ytdl.YDL({}).extract_info('u', download=False), {'title': 'ok'})
+
     def test_recovers_with_another_player_client(self):
         def rule(o):
             if clients(o) == ['tv', 'web_safari']:
