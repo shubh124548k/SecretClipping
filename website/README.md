@@ -14,10 +14,10 @@ This directory is an independent static website. It is **not** part of the local
 
 ## Internal release truth
 
-- The Windows artifact is `SecretClipping-3.0.2-staged-20261130T050814.zip`.
-- Its verified size is `263,796,438 bytes`; SHA-256 is `0E321D3177AE25575252CD064B4A5AB1DF4D4E76EC446EC4ED517334253A2C72`. These values are recorded in `staged-release.json`.
-- Published GitHub Release: `https://github.com/shubh124548k/SecretClipping/releases/tag/v3.0.2`
-- Verified direct download URL: `https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.2/SecretClipping-3.0.2-staged-20261130T050814.zip`
+- The Windows artifact is `SecretClipping-3.0.3-portable.zip`.
+- Its verified size is `263,799,856 bytes`; SHA-256 is `BE36BA362812E98C81AD70434AF6F24E886DD4E915DE588936FDA30FFB63685C`. These values are recorded in `staged-release.json`.
+- Published GitHub Release: `https://github.com/shubh124548k/SecretClipping/releases/tag/v3.0.3`
+- Verified direct download URL: `https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.3/SecretClipping-3.0.3-portable.zip`
 - `staged-release.json` records the published GitHub release metadata and keeps `activated=false` (no auto-update activation/signing).
 - The 263 MB ZIP is not committed to Git; it is published only as the GitHub Release asset.
 - No Ollama package, NVIDIA component or model download is part of the ZIP, and the user-facing copy does not present Ollama as a requirement.
@@ -48,7 +48,7 @@ website/
 │       ├── compare-original-build.jpg
 │       └── compare-current-build.jpg
 ├── downloads/
-│   └── SecretClipping-3.0.2-staged-20261130T050814.zip
+│   └── (release ZIP is not committed; see staged-release.json)
 ├── scripts/
 │   ├── check-website-staging.js
 │   └── serve_staging_local.py
@@ -110,8 +110,8 @@ The static checker verifies that the cleaned page contains the new official posi
 - It contains no form, account control, payment control, fake player, fake installer, fabricated statistics or fake support channel.
 - All workflow, guide and About artwork is original CSS illustration and is labelled illustrative where it could be mistaken for software output.
 - The showcase uses only original CSS simulations and illustrations created for this page. No creator, livestream, third-party footage or claimed exported output appears in the showcase.
-- Getting Started and Documentation describe the portable ZIP workflow only. They do not claim a compiled Windows installer, a Mac release, a public production release or an active updater.
-- The Download section exposes one local verification ZIP for testing only. It is not a public release. All verification detail is internal to this README and `staged-release.json`.
+- Getting Started and Documentation describe the portable ZIP workflow only. They do not claim a compiled Windows installer, a Mac release or an active updater.
+- The Download section exposes one verified GitHub release ZIP. All verification detail is internal to this README and `staged-release.json`.
 - Privacy copy distinguishes local media processing from optional network features without presenting inaccurate absolute privacy claims.
 - Credits copy reports the repository licence conflict instead of declaring a settled licence.
 

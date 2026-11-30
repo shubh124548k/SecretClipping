@@ -704,7 +704,7 @@
             <div class="site-start-aside__card">
               <span class="site-start-aside__mark">01</span>
               <h3>Before you begin</h3>
-              <p>Use 64-bit Windows with a B: drive and about 6 GB of free space. The package includes the application runtime and FFmpeg; CPU-only operation is the default.</p>
+              <p>Use 64-bit Windows with a writable storage location and about 6 GB of free space. The package includes the application runtime and FFmpeg; CPU-only operation is the default.</p>
               <ul class="site-start-aside__facts">
                 <li>One portable Windows ZIP</li>
                 <li>No Setup.exe and no account</li>
@@ -728,7 +728,7 @@
               <span class="site-start-step__index">2</span>
               <div class="site-start-step__body">
                 <h3>Extract and launch</h3>
-                <p>Extract the ZIP anywhere, open the folder and double-click <code>Start SecretClipping.bat</code>. If the folder is outside the protected workspace, the launcher moves it to <code>B:\SecretClipping</code> before starting.</p>
+                <p>Extract the ZIP anywhere writable, open the folder and double-click <code>Start SecretClipping.bat</code>. The launcher starts from that folder; no fixed drive, package relocation or drive mapping is required.</p>
                 <p class="guide-tip"><strong>Tip:</strong> Keep the launcher window open while the app is running.</p>
               </div>
             </li>
@@ -793,16 +793,16 @@
           </aside>
 
           <div class="site-doc-articles" id="site-doc-articles">
-                        <article class="site-doc-article" id="doc-requirements" data-doc-entry data-doc-title="Requirements" data-doc-summary="64-bit Windows, B: drive, bundled Python and FFmpeg, CPU-only by default." data-doc-keywords="system windows b drive bundled python ffmpeg cpu portable" tabindex="-1">
+                        <article class="site-doc-article" id="doc-requirements" data-doc-entry data-doc-title="Requirements" data-doc-summary="64-bit Windows, writable storage, bundled Python and FFmpeg, CPU-only by default." data-doc-keywords="system windows writable storage bundled python ffmpeg cpu portable" tabindex="-1">
               <div class="site-doc-article__meta"><span>Setup</span><span>Portable package</span></div>
               <h3>Requirements</h3>
-              <p>The portable Windows package includes its runtime and FFmpeg. You need 64-bit Windows, a B: drive and about 6 GB of free space.</p>
+              <p>The portable Windows package includes its runtime and FFmpeg. You need 64-bit Windows, about 6 GB of free space and a writable location for application data.</p>
               <ul>
                 <li>PowerShell 5.1 or newer is used by the launcher.</li>
                 <li>CPU-only operation works without a GPU.</li>
                 <li>No separate Python, FFmpeg, Node or external AI service is required.</li>
               </ul>
-              <p class="site-doc-article__note">Application data stays inside the protected <code>B:\SecretClipping</code> workspace.</p>
+              <p class="site-doc-article__note">Application data stays in the selected storage folder: the extracted folder by default, or a location you choose in Storage settings.</p>
             </article>
 
             <article class="site-doc-article" id="doc-video-inputs" data-doc-entry data-doc-title="Video inputs" data-doc-summary="Local MP4 uploads, YouTube, Twitch and Kick links, plus live YouTube Live and Twitch sessions." data-doc-keywords="mp4 upload youtube twitch kick link live source quality format" tabindex="-1">
@@ -895,7 +895,7 @@
             <article class="site-doc-article" id="doc-troubleshooting" data-doc-entry data-doc-title="Troubleshooting" data-doc-summary="Startup, import, captions, facecam, export, storage, dependency and log-collection guidance." data-doc-keywords="problem error logs bot check python ffmpeg disk captions export network" tabindex="-1">
               <div class="site-doc-article__meta"><span>Support</span><span>Verified behaviour</span></div>
               <h3>Troubleshooting</h3>
-              <p>Start with the verifiable basics: confirm the B: drive and free space, Python version, FFmpeg availability and whether the source is a local file or a link-hosted video.</p>
+              <p>Start with the verifiable basics: confirm free space, Python version, FFmpeg availability and whether the source is a local file or a link-hosted video.</p>
               <ul>
                 <li>For YouTube bot checks, the documented options are Upload video, explicit browser-cookie settings or a different network.</li>
                 <li>For missing captions, import a subtitle file or expect slower local recognition.</li>
@@ -926,7 +926,7 @@
                 <li>Program files and user data are kept in separate local folders.</li>
                 <li>No hidden service or scheduled task is installed by this package.</li>
               </ul>
-              <p class="site-doc-article__note">Back up user data before deleting anything. Do not delete shared B: files simply because their names look related.</p>
+              <p class="site-doc-article__note">Back up the selected storage folder before deleting anything. Do not delete unrelated files simply because their names look related.</p>
             </article>
           </div>
         </div>
@@ -1011,7 +1011,7 @@
 
         <div class="site-faq__list">
           <details><summary>What does SecretClipping do?</summary><p>It reviews a long local MP4 or supported link, proposes candidate moments, and lets you edit and export short vertical MP4 clips with captions on your own computer.</p></details>
-          <details><summary>What are the system requirements?</summary><p>64-bit Windows, a B: drive, about 6 GB of free space and PowerShell 5.1+. Python and FFmpeg are included, and CPU-only operation is supported.</p></details>
+          <details><summary>What are the system requirements?</summary><p>64-bit Windows, a writable storage location, about 6 GB of free space and PowerShell 5.1+. Python and FFmpeg are included, and CPU-only operation is supported.</p></details>
           <details><summary>Which videos can I import?</summary><p>Local MP4 uploads and YouTube, Twitch or Kick links are the documented options. Live sessions accept YouTube Live and Twitch links while the stream is active. Do not assume arbitrary codecs or hosts are supported.</p></details>
           <details><summary>Does processing happen locally?</summary><p>Video analysis, caption recognition and encoding run on the computer. Link import, dependency installation, update checks and optional model downloads still use the network.</p></details>
           <details><summary>How are moments discovered?</summary><p>Candidates come from transcript phrases, loudness changes, raised voice and, in Deep mode, motion and cut density. An optional local model can read transcript context. Results are heuristic candidates, not guaranteed viral predictions.</p></details>
@@ -1019,8 +1019,8 @@
           <details><summary>What editing controls exist after generation?</summary><p>The saved-clip editor includes eleven layouts, speaker size, facecam placement, caption words and style, plus trim controls. Changes can apply to one clip or the saved clips from the same source.</p></details>
           <details><summary>Can it separate facecam from gameplay?</summary><p>Yes. You can use presets, draw face and gameplay boxes manually, and adjust the speaker size. The optional automatic finder uses a small local YuNet model and can decline when uncertain.</p></details>
           <details><summary>Where do exported files go?</summary><p>MP4 and subtitle files are written into the local project data area. The library shows the latest version while previous exports are kept. No account, upload or auto-posting is involved.</p></details>
-          <details><summary>Is there a Setup.exe or download here?</summary><p>No Setup.exe is claimed. One portable Windows ZIP is offered for local verification; it is not a public release.</p></details>
-          <details><summary>What should I check when something fails?</summary><p>Check the B: drive, free space, Python version, FFmpeg availability and source type. YouTube bot checks have documented options including Upload video and explicit cookie settings. Review the local <code>data/errors.log</code> for redacted diagnostics.</p></details>
+          <details><summary>Is there a Setup.exe or download here?</summary><p>No Setup.exe is claimed. One portable Windows ZIP is published as a GitHub release; no installer is offered here.</p></details>
+          <details><summary>What should I check when something fails?</summary><p>Check free space, the selected storage folder, Python version, FFmpeg availability and source type. YouTube bot checks have documented options including Upload video and explicit cookie settings. Review the local <code>data/errors.log</code> for redacted diagnostics.</p></details>
           <details><summary>How do updates work?</summary><p>Automatic updates are not active. Nothing is downloaded or replaced without your deliberate action. User data and settings are preserved.</p></details>
           <details><summary>How do I remove it?</summary><p>Delete the install folder and Desktop shortcut, after deciding what to keep from local data and models. Optional tools installed alongside the app may remain.</p></details>
           <details><summary>Is it completely private and offline?</summary><p>Media processing is local, but “fully offline” and “zero data” are not accurate blanket claims. Source fetching, update and dependency checks, first-use model downloads, optional LAN mode and optional configured diagnostics are all part of the verified architecture.</p></details>
@@ -1035,7 +1035,7 @@
 
         <div class="site-download__layout">
           <div class="site-download__intro">
-            <span class="site-download__version">Version 3.0.2 · local verification build</span>
+            <span class="site-download__version">Version 3.0.3 · verified release</span>
             <h2 id="site-download-title">Download SecretClipping</h2>
             <p>Get the portable Windows version. Extract the ZIP and launch SecretClipping.</p>
             <dl class="site-download__facts">
@@ -1066,10 +1066,10 @@
 
         <section class="site-staging-status" id="build-status" aria-labelledby="site-build-status-title" data-build-status>
           <div class="site-staging-status__card site-glass">
-            <span class="site-staging-status__badge">LOCAL BUILD</span>
+            <span class="site-staging-status__badge">PUBLISHED RELEASE</span>
             <div class="site-staging-status__copy">
               <h3 id="site-build-status-title">What you are downloading</h3>
-              <p class="site-staging-status__lead">The current verified package for local testing. It is not a public release.</p>
+              <p class="site-staging-status__lead">The current verified portable package, published as a GitHub release.</p>
               <ul class="site-staging-status__facts">
                 <li>One Windows ZIP. No installer, no account and no external AI service.</li>
                 <li>Verification details are kept in internal documentation.</li>
@@ -1085,12 +1085,12 @@
             <h3>SecretClipping for Windows</h3>
             <p>One package with the application, runtime and FFmpeg. CPU-only by default; no GPU or external AI service required.</p>
             <dl>
-              <div><dt>Version</dt><dd>3.0.2</dd></div>
+              <div><dt>Version</dt><dd>3.0.3</dd></div>
               <div><dt>File type</dt><dd>Portable ZIP</dd></div>
               <div><dt>Status</dt><dd>Verified GitHub Release asset</dd></div>
             </dl>
-            <a class="site-download__button" href="https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.2/SecretClipping-3.0.2-staged-20261130T050814.zip">Download for Windows</a>
-            <p class="site-download__small">Extract the ZIP anywhere, then double-click <code>Start SecretClipping.bat</code>. If needed, the launcher moves the package into the protected <code>B:\SecretClipping</code> workspace.</p>
+            <a class="site-download__button" href="https://github.com/shubh124548k/SecretClipping/releases/download/v3.0.3/SecretClipping-3.0.3-portable.zip">Download for Windows</a>
+            <p class="site-download__small">Extract the ZIP anywhere writable, then double-click <code>Start SecretClipping.bat</code>. No B: drive, package relocation or drive mapping is required.</p>
           </article>
         </div>
 
@@ -1098,7 +1098,7 @@
           <h3>System requirements</h3>
           <ul>
             <li>64-bit Windows</li>
-            <li>B: drive with about 6 GB free</li>
+            <li>Writable storage with about 6 GB free</li>
             <li>PowerShell 5.1+</li>
             <li>Python and FFmpeg included</li>
             <li>CPU-only operation supported</li>
