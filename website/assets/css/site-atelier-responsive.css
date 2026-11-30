@@ -1,0 +1,325 @@
+/* SecretClipping — Atelier visual system, part 3: responsive and accessibility. */
+
+@media (max-width: 1180px) {
+  .site-header__inner { width: min(1100px, calc(100% - 40px)); }
+  .site-nav a { padding: 8px 9px; font-size: 9px; letter-spacing: 0.08em; }
+  .site-hero__inner { width: min(1100px, calc(100% - 40px)); gap: 34px; }
+  .site-stage { min-height: 500px; }
+  .site-story__trail { gap: 14px; }
+  .site-story__step { padding: 16px; }
+  .site-feature { gap: 26px; padding: 24px; }
+  .site-showcase__spotlight { gap: 24px; }
+  .site-compare__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 0.34fr); }
+  .site-flow-step { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); }
+}
+
+@media (max-width: 900px) {
+  .site-story__trail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-story__step:nth-child(2)::after { display: none; }
+  .site-showcase__categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-doc-articles { gap: 12px; }
+  .site-about__principles { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 860px) {
+  html { scroll-padding-top: 86px; }
+
+  .site-header__inner {
+    width: calc(100% - 32px);
+    min-height: 68px;
+  }
+
+  .site-nav-toggle { display: inline-flex; }
+
+  .site-nav {
+    position: absolute;
+    top: 68px;
+    left: 16px;
+    right: 16px;
+    display: grid;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--atelier-shadow);
+    opacity: 0;
+    transform: translateY(-10px) scale(0.985);
+    transform-origin: top center;
+    pointer-events: none;
+    transition: opacity 240ms ease, transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .site-nav[data-open='true'] {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .site-nav a { padding: 11px 14px; font-size: 11px; }
+
+  .site-hero { padding: 52px 0 76px; }
+
+  .site-hero__inner {
+    width: calc(100% - 40px);
+    min-height: 0;
+    grid-template-columns: 1fr;
+    gap: 42px;
+  }
+
+  .site-hero__signature { top: 8px; opacity: 0.16; }
+  .site-hero h1 { max-width: 14ch; }
+  .site-stage { min-height: 470px; }
+
+  .site-feature,
+  .site-feature:nth-child(even) {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .site-feature:nth-child(even) .site-feature__copy,
+  .site-feature:nth-child(even) .site-feature__visual { order: initial; }
+
+  .site-showcase__spotlight,
+  .site-download__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .site-compare__stage { grid-template-columns: 1fr; }
+  .site-compare__frame { height: 280px; }
+
+  .site-flow-step {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .site-flow-step:nth-child(even) .site-flow-step__copy,
+  .site-flow-step:nth-child(even) .site-flow-step__visual { order: initial; }
+
+  .site-start-layout,
+  .site-docs__layout,
+  .site-about__lead {
+    grid-template-columns: 1fr;
+  }
+
+  .site-docs__side { position: static; }
+  .site-doc-nav { max-height: 220px; }
+  .site-faq__list { grid-template-columns: 1fr; }
+
+  .site-story__inner,
+  .site-features__inner,
+  .site-showcase__inner,
+  .site-guide-inner,
+  .site-download__inner,
+  .site-footer__inner {
+    width: calc(100% - 40px);
+  }
+}
+
+@media (max-width: 620px) {
+  html { scroll-padding-top: 78px; }
+
+  .site-header__inner { width: calc(100% - 24px); min-height: 62px; }
+  .site-nav { top: 62px; left: 12px; right: 12px; }
+  .site-brand__mark { width: 36px; height: 36px; border-radius: 11px; }
+  .site-brand__text strong { font-size: 16px; }
+
+  .site-hero { padding: 42px 0 64px; }
+  .site-hero__inner { width: calc(100% - 28px); }
+  .site-hero__brandline { margin-bottom: 18px; }
+  .site-pills { margin-bottom: 20px; }
+  .site-hero h1 { font-size: clamp(38px, 11vw, 56px); letter-spacing: -0.06em; }
+  .site-hero__lede { font-size: 14px; }
+  .site-button { min-height: 48px; padding: 0 18px; font-size: 11px; }
+
+  .site-stage { min-height: 420px; border-radius: 26px; }
+  .site-stage::after { inset: 10px; border-radius: 18px; }
+  .site-stage__caption { top: 22px; left: 22px; }
+  .site-stage__discovery { display: none; }
+  .site-stage__output { right: 20px; bottom: 22px; }
+  .site-source { top: 12%; left: 6%; width: 54%; padding: 10px; }
+  .site-source__frame { height: 86px; }
+  .site-core { width: 90px; height: 90px; }
+  .site-core__glyph svg { width: 30px; height: 30px; }
+  .site-crystal-loop { width: 170px; height: 170px; }
+  .site-clip { width: 112px; padding: 8px; }
+  .site-clip--one { top: 12%; right: 5%; }
+  .site-clip--two { top: 55%; right: 5%; }
+  .site-clip--three { bottom: 8%; left: 8%; }
+  .site-clip__frame { height: 66px; }
+  .site-clip__caption { font-size: 6px; }
+  .site-clip__format { top: 14px; right: 14px; }
+
+  .site-story,
+  .site-features,
+  .site-showcase,
+  .site-workflow,
+  .site-getting-started,
+  .site-docs,
+  .site-about,
+  .site-faq,
+  .site-download { padding: 66px 0; }
+
+  .site-story__trail { grid-template-columns: 1fr; }
+  .site-story__step::after { display: none !important; }
+  .site-feature { padding: 20px; border-radius: 22px; }
+  .site-feature__visual { min-height: 190px; }
+
+  .site-sim { min-height: 320px; padding: 16px; border-radius: 24px; }
+  .site-sim__timeline { height: 52px; }
+  .site-sim__cards { gap: 8px; }
+  .site-sim__cards i { height: 54px; }
+  .site-media-tag { right: 12px; bottom: 12px; font-size: 7px; }
+
+  .site-showcase__categories { grid-template-columns: 1fr; }
+  .site-compare { padding: 18px; border-radius: 24px; }
+  .site-compare__frame { height: 240px; }
+
+  .site-flow-step,
+  .site-start-step { padding: 18px; border-radius: 18px; }
+  .site-flow-step__number,
+  .site-start-step__index { width: 36px; height: 36px; border-radius: 10px; font-size: 13px; }
+  .site-start-aside__card { padding: 24px; border-radius: 24px; }
+  .site-docs__side { padding: 18px; border-radius: 20px; }
+  .site-doc-article { padding: 18px; border-radius: 18px; }
+  .site-guide-subsection { padding: 18px; border-radius: 18px; }
+
+  .site-download__facts { grid-template-columns: 1fr; }
+  .site-download__visual { min-height: 220px; border-radius: 24px; }
+  .site-download__prism { width: 100px; height: 100px; }
+  .site-download__assets { padding: 20px; border-radius: 24px; }
+  .site-footer { padding: 36px 0; }
+  .site-footer__inner { flex-direction: column; align-items: flex-start; }
+}
+
+@media (max-width: 520px) {
+  .site-nav-toggle__label { display: none; }
+  .site-hero__signature-word { font-size: 74px; }
+  .site-hero__brandline-tag { display: none; }
+  .site-pills li { font-size: 9px; padding: 6px 9px; }
+  .site-hero__actions { flex-direction: column; align-items: stretch; }
+  .site-button { width: 100%; }
+
+  .site-stage { min-height: 390px; }
+  .site-source { width: 58%; }
+  .site-source__foot { display: none; }
+  .site-clip--three { display: none; }
+  .site-core { top: 44%; }
+  .site-crystal-loop { top: 44%; }
+
+  .site-sim__cards { grid-template-columns: 1fr; }
+  .site-sim__cards i { height: 42px; }
+  .site-sim__cards > span { display: grid; grid-template-columns: 30px 1fr; grid-template-rows: auto auto; gap: 6px 10px; padding: 10px; }
+  .site-sim__cards b { grid-row: 1 / 3; align-self: center; }
+  .site-sim__cards em { grid-column: 2; }
+
+  .site-compare__badge { font-size: 7px; padding: 5px 7px; }
+  .site-download__button { width: 100%; }
+}
+
+@media (max-width: 380px) {
+  .site-header__inner { width: calc(100% - 18px); }
+  .site-brand__text small { display: none; }
+  .site-hero__inner { width: calc(100% - 20px); }
+  .site-hero h1 { font-size: 36px; }
+  .site-stage { min-height: 360px; }
+  .site-source { width: 62%; left: 4%; }
+  .site-clip { width: 96px; }
+  .site-clip--one { right: 3%; }
+  .site-clip--two { right: 3%; }
+  .site-story__inner,
+  .site-features__inner,
+  .site-showcase__inner,
+  .site-guide-inner,
+  .site-download__inner,
+  .site-footer__inner { width: calc(100% - 24px); }
+  .site-nav { left: 9px; right: 9px; }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .site-hero { padding-top: 32px; }
+  .site-hero__signature { display: none; }
+  .site-stage { min-height: 360px; }
+}
+
+@media (hover: none) {
+  .site-button:hover,
+  .site-feature:hover,
+  .site-category:hover,
+  .site-story__step:hover,
+  .site-flow-step:hover,
+  .site-start-step:hover,
+  .site-doc-article:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+
+  html.site-js [data-reveal],
+  html.site-js [data-reveal].is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  html body *,
+  html body *::before,
+  html body *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .site-sim__playhead,
+  .site-sim__timeline i,
+  .site-story__wave i,
+  .site-story__scene-glint,
+  .site-story__scan,
+  .site-category__scene i:nth-child(2) {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header,
+  .site-nav,
+  .site-nav-toggle,
+  .site-story__step,
+  .site-feature,
+  .site-feature__visual,
+  .site-sim,
+  .site-category,
+  .site-compare,
+  .site-flow-step,
+  .site-start-step,
+  .site-start-aside__card,
+  .site-docs__side,
+  .site-doc-article,
+  .site-guide-subsection,
+  .site-faq details,
+  .site-download__fact,
+  .site-download__visual,
+  .site-download__assets,
+  .site-staging-status__card {
+    background: #fffefb !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  .site-footer { background: #18232e !important; }
+}
+
+/* Reading progress is a transform-only fixed layer, never a layout dependency. */
+.site-atelier-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 120;
+  height: 2px;
+  background: linear-gradient(90deg, var(--atelier-blue-deep), var(--atelier-aqua), var(--atelier-gold));
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  will-change: transform;
+}

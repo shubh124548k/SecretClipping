@@ -1,0 +1,31 @@
+{
+  "status": "PASS",
+  "scope": "Website-only branding and download cleanup in isolated work copy",
+  "changed_file_count": 4,
+  "changes": [
+    {
+      "path": "README.md",
+      "status": "MODIFIED",
+      "before_sha256": "7CE801268034F54649F52C13F856A39522BD74269A153B230C8C8B64C21ABD03",
+      "after_sha256": "1F73310531A799C2CA8DAC29748D702AAB69B4C28248A1E990080D86A726A71B"
+    },
+    {
+      "path": "index.html",
+      "status": "MODIFIED",
+      "before_sha256": "1EB25A4ED6932F946711CBF16853FA78FE27788B1372AE7675C705625B8D838D",
+      "after_sha256": "E26D2AC68571B350DB41C2C3FDD7F72CD7738495650C1446E30CA3073EC13592"
+    },
+    {
+      "path": "scripts/check-website-staging.js",
+      "status": "MODIFIED",
+      "before_sha256": "7E76E7666A84203107151FAD984609CC65CB9297C72C0046FD5F88019BFEAA92",
+      "after_sha256": "FC084FCF272CA6FA945D1F62F2A2307010ED92F2DBE1392D49ACB6B0A6D358EC"
+    },
+    {
+      "path": "validation/static-check.log",
+      "status": "MODIFIED",
+      "before_sha256": "5A32F09ACDDE5EEBA8C09405CCE394A78C50150DBE9CD8255B24F3136745BED1",
+      "after_sha256": "915ACA31C1B6D3A97ECEEBBB9E37EFB3CA0A6C6F3053F26961B73AB4A830EE8A"
+    }
+  ]
+}

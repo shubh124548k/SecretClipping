@@ -51,6 +51,15 @@ __pycache__/
 !/website/assets/js/*.js
 !/website/assets/media/
 !/website/assets/media/*.jpg
+!/website/assets/fonts/
+!/website/assets/fonts/*.woff2
+!/website/assets/fonts/*.txt
+!/website/scripts/
+!/website/scripts/*.js
+!/website/scripts/*.py
+!/website/staged-release.json
+!/website/validation/
+!/website/validation/*.json
 
 !tests/REPORT.md
 !tests/report.json

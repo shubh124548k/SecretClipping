@@ -23,7 +23,7 @@
           frame.style.setProperty('--compare', value + '%');
           input.setAttribute(
             'aria-valuetext',
-            value + ' percent original build, ' + (100 - value) + ' percent current build'
+            value + ' percent illustrated before, ' + (100 - value) + ' percent illustrated after'
           );
         }
         input.addEventListener('input', updateCompare);

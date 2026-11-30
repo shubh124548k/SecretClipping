@@ -1,0 +1,140 @@
+/* Staged updater status layer — additive, static and website-only. */
+/* Uses the existing Part A design tokens; no script, network or application coupling. */
+
+.site-staging-status {
+  margin: 22px 0 8px;
+}
+
+.site-staging-status__card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 18px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.94), rgba(249, 251, 253, 0.78)),
+    radial-gradient(120% 140% at 0 0, rgba(214, 184, 199, 0.16), transparent 64%);
+  box-shadow: var(--site-shadow-inset), 0 14px 34px rgba(43, 62, 80, 0.08);
+}
+
+.site-staging-status__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 6px 11px;
+  border: 1px solid rgba(151, 91, 118, 0.28);
+  border-radius: 999px;
+  background: rgba(214, 184, 199, 0.18);
+  color: #6f4057;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.site-staging-status__copy {
+  min-width: 0;
+}
+
+.site-staging-status h3 {
+  margin: 0 0 6px;
+  font-family: var(--site-font-display);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.site-staging-status p {
+  max-width: 74ch;
+  margin: 0;
+  color: var(--site-ink-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.site-staging-status__lead {
+  color: var(--site-ink);
+  font-weight: 650;
+}
+
+.site-staging-status__facts {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-staging-status__facts li {
+  position: relative;
+  padding-left: 18px;
+  color: var(--site-ink-soft);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.site-staging-status__facts li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--site-rose);
+}
+
+.site-staging-status__note {
+  color: var(--site-muted) !important;
+  font-size: 12px !important;
+}
+
+@media (max-width: 860px) {
+  .site-staging-status__card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .site-staging-status__badge {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 620px) {
+  .site-staging-status {
+    margin-top: 18px;
+  }
+
+  .site-staging-status__card {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-staging-status__card {
+    padding: 14px;
+  }
+
+  .site-staging-status__facts li {
+    padding-left: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-staging-status__card,
+  .site-staging-status__badge {
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-staging-status__card,
+  .site-staging-status__badge {
+    background: var(--site-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
