@@ -1,9 +1,10 @@
 from pathlib import Path
-import json, subprocess, uuid, threading, shutil
+from collections import OrderedDict
+import copy, json, subprocess, uuid, threading, shutil
 import sys
 import time
 import os
-import storage    # first: enforce B:-only project data and cache/temp paths
+import storage    # first: validate writable storage and cache/temp paths
 import compat    # then: PyAV 19 shim and a portable FFmpeg when none is installed
 import ytdl      # then: keeps yt-dlp fresh before it is imported, and handles YouTube's bot check
 import report    # local error log + "Report a problem"
@@ -15,12 +16,14 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import HTMLResponse, FileResponse
 import uvicorn
 import math
-from layouts import CATALOG, geometry, render_graph, text_positions, output_settings
+from layouts import CATALOG, CAM_FILLS, geometry, render_graph, text_positions, output_settings, valid_cam_fill
 from captions import (transcribe, large_v3, write as write_captions, ANIMS, ascii_fold, collapse_repeats,
-                      VALID_STYLES, DEFAULT_CAPTION_STYLE, STYLE_LABELS)
+                      normalize_supplied_words, romanize_hindi_words, VALID_STYLES, DEFAULT_CAPTION_STYLE, STYLE_LABELS)
 import styling
 import brands
 import hooks
+import look_enhancement
+import phase6_audio_enhancement
 import curation
 import facecam_detect
 ROOT=storage.ROOT
@@ -29,10 +32,39 @@ print('SecretClipping storage:',storage.describe(),flush=True)
 app=FastAPI()
 state={}
 import watchdog;watchdog.start(state,report.log_error)      # flags a job that has not moved for 15 minutes and logs where it waits
+_PROBE_CACHE=OrderedDict()
+_PROBE_CACHE_LIMIT=64
+def _probe_signature(p):
+ path=Path(p);st=path.stat()
+ return (str(path.resolve()),st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+def _raw_probe(p):
+ """Bounded, stat-keyed ffprobe cache: export and Make probe the same unchanged file many times."""
+ key=_probe_signature(p)
+ cached=_PROBE_CACHE.get(key)
+ if cached is not None:
+  _PROBE_CACHE.move_to_end(key)
+  return copy.deepcopy(cached)
+ j=json.loads(subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)],capture_output=True,text=True,check=True).stdout)
+ _PROBE_CACHE[key]=j
+ if len(_PROBE_CACHE)>_PROBE_CACHE_LIMIT:_PROBE_CACHE.popitem(last=False)
+ return copy.deepcopy(j)
 def probe(p):
- r=subprocess.run(['ffprobe','-v','error','-show_streams','-show_format','-of','json',str(p)],capture_output=True,text=True,check=True)
- j=json.loads(r.stdout);v=next(x for x in j['streams'] if x['codec_type']=='video')
+ return _probe_meta(_raw_probe(p))
+def _probe_meta(j):
+ v=next(x for x in j['streams'] if x['codec_type']=='video')
  return {'w':v['width'],'h':v['height'],'duration':float(j['format']['duration'])}
+def _probe_source_flags(j):
+ fps,audio=30.0,False
+ for s in j.get('streams',[]):
+  if s.get('codec_type')=='video':
+   try:
+    a,b=s.get('r_frame_rate','30/1').split('/');fps=float(a)/float(b) if float(b) else 30.0
+   except (ValueError,ZeroDivisionError):pass
+  elif s.get('codec_type')=='audio':audio=True
+ return min(max(fps,10.0),120.0),audio
+def _cleanup_failed_export(job,partial=None):
+ for path in ((partial,DATA/(job+'.mp4'),DATA/(job+'.ass'),DATA/(job+'.srt'),DATA/(job+'.vtt'),DATA/(job+'.json'),DATA/('.{0}.result.tmp'.format(job))) if partial is not None else (DATA/(job+'.mp4'),DATA/(job+'.ass'),DATA/(job+'.srt'),DATA/(job+'.vtt'),DATA/(job+'.json'),DATA/('.{0}.result.tmp'.format(job)))):
+  if path is not None:path.unlink(missing_ok=True)
 @app.get('/')
 def home():return HTMLResponse((ROOT/'index.html').read_text(encoding='utf-8'),headers={'Cache-Control':'no-cache, no-store, must-revalidate'})
 attach(app,DATA,state,probe)
@@ -51,7 +83,8 @@ async def upload(file:UploadFile=File(...)):
  try:m=probe(p)
  except Exception:
   p.unlink(missing_ok=True);raise HTTPException(400,'Choose a playable video file.')
- return {'id':id,**m}
+ return {'id':id,**m,'source_handling':'working copy in validated storage; your original file was not moved or deleted',
+         'working_copy':str(p),'original_videos':str(storage.ORIGINAL_VIDEOS)}
 @app.get('/media/{id}')
 def media(id:str):
  if not id.isalnum():raise HTTPException(404)
@@ -62,6 +95,60 @@ def media(id:str):
 def assets(name:str):
  if name not in ('app.js','style.css','extras.js','transcripts.js','vision.js','report.js'):raise HTTPException(404)
  return FileResponse(ROOT/name,headers={'Cache-Control':'no-cache, no-store, must-revalidate'})
+def _folder_usage(path):
+ total=0;count=0
+ try:
+  for item in Path(path).rglob('*'):
+   if item.is_file():
+    try:total+=item.stat().st_size;count+=1
+    except OSError:pass
+ except OSError:pass
+ return {'bytes':total,'files':count}
+
+@app.get('/storage')
+def storage_info():
+ paths=storage.describe();layout=storage.layout()
+ return {'status':'validated_writable_storage','guard':{'install_root':str(storage.INSTALL_ROOT),'storage_root':str(storage.STORAGE_ROOT)},
+         'paths':paths,'layout':layout,
+         'usage':{name:_folder_usage(path) for name,path in {
+          'original_videos':storage.ORIGINAL_VIDEOS,'processing':storage.PROCESSING,'projects':storage.PROJECTS,
+          'exports':storage.EXPORTS,'my_clips':storage.MYCLIPS,'data':storage.DATA,
+          'cache':storage.CACHE_ROOT,'logs':storage.LOG_ROOT}.items()}}
+
+@app.get('/storage/config')
+def storage_config_info():
+ return {'current_storage_root':str(storage.STORAGE_ROOT),**storage.config_info()}
+
+@app.post('/storage/config')
+def storage_config_set(payload:dict):
+ chosen=payload.get('storage_root') if isinstance(payload,dict) else None
+ if not isinstance(chosen,str) or not chosen.strip():raise HTTPException(400,'Choose a storage folder.')
+ try:
+  config,root=storage.save_storage_root(chosen)
+ except storage.StorageError as error:
+  raise HTTPException(400,str(error))
+ return {'ok':True,'config_path':str(config),'storage_root':str(root),'restart_required':True,
+         'message':'Storage location saved. Restart SecretClipping to use it.'}
+
+@app.post('/storage/config/reset')
+def storage_config_reset():
+ removed=storage.clear_storage_root()
+ return {'ok':True,'removed':removed,'restart_required':True,
+         'message':'Saved storage choice removed. Restart SecretClipping to use the default location.'}
+
+@app.get('/storage/open/{kind}')
+def storage_open(kind:str):
+ choices={'downloads':storage.ORIGINAL_VIDEOS,'original_videos':storage.ORIGINAL_VIDEOS,
+          'processing':storage.PROCESSING,'projects':storage.PROJECTS,'exports':storage.EXPORTS,
+          'my_clips':storage.MYCLIPS,'data':storage.DATA,'cache':storage.CACHE_ROOT,
+          'logs':storage.LOG_ROOT,'settings':storage.SETTINGS,'storage_root':storage.STORAGE_ROOT}
+ target=choices.get(kind)
+ if target is None:raise HTTPException(404,'Unknown storage folder.')
+ if not target.is_dir():raise HTTPException(404,'Storage folder is not available.')
+ try:os.startfile(str(target))
+ except OSError as error:raise HTTPException(500,'Windows could not open that folder: '+str(error))
+ return {'opened':kind,'path':str(target)}
+
 @app.get('/text/{id}/{kind}')
 def text_file(id:str,kind:str):
  if not id.isalnum() or kind not in ('srt','ass','vtt'):raise HTTPException(404)
@@ -190,6 +277,8 @@ def export(b:dict):
  id,src,m,start,end=source_range(b)
  layout=b.get('layout','stack')
  if layout not in {x[0] for x in CATALOG}:raise HTTPException(400,'Choose a valid layout.')
+ try:cam_fill=valid_cam_fill(b.get('cam_fill','cover') or 'cover')
+ except (ValueError,TypeError) as e:raise HTTPException(400,str(e))
  style=b.get('caption_style',DEFAULT_CAPTION_STYLE)
  if style not in VALID_STYLES:raise HTTPException(400,'Choose a valid caption style.')
  if (b.get('caption_anim') or 'highlight') not in ANIMS:raise HTTPException(400,'Choose a valid caption animation.')
@@ -217,22 +306,34 @@ def export(b:dict):
  try:width,height,fps=output_settings(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  if b.get('captions') and 'words' in b:
-  try:b={**b,'words':subtitles.validate_words(b['words'],end-start)}
+  try:b={**b,'words':subtitles.validate_words(normalize_supplied_words(b['words'],b.get('language') or None),end-start)}
   except (ValueError,KeyError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  import camfx
+ try:look_chain,look_evidence=look_enhancement.video(b)
+ except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
+ try:phase6_audio_enhancement.settings(b)   # validate synchronously before the job exists
+ except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:cam_fx=camfx.filter(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  track=clip_cam_track(b.get('cam_track'),start,end,m['w'],m['h'])
- graph=render_graph(layout,rects,top,width,height,cam_fx,track,(m['w'],m['h']))
+ graph=render_graph(layout,rects,top,width,height,cam_fx,track,(m['w'],m['h']),cam_fill=cam_fill)
  try:brands.appearance(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:hooks.settings(b)
  except (ValueError,TypeError,OverflowError) as e:raise HTTPException(400,str(e))
  try:plan=styling.plan(b,DATA)
  except ValueError as e:raise HTTPException(400,str(e))
- job=uuid.uuid4().hex;out=DATA/(job+'.mp4');state[job]={'status':'running','message':'Preparing export'}
+ job=uuid.uuid4().hex;out=DATA/(job+'.mp4');partial=DATA/('.{0}.partial.mp4'.format(job));state[job]={'status':'running','message':'Preparing export'}
  def work():
   try:
+   # Probe inside the worker: export() must stay free of subprocess calls so
+   # synchronous style validation remains testable and non-blocking.
+   try:
+    source_flags=_probe_source_flags(_raw_probe(src))
+   except Exception:
+    source_flags=(30.0,True)
+   has_audio=source_flags[1]
+   if plan:plan.source_flags=source_flags
    words=[]
    if b.get('captions',False):
     if isinstance(b.get('words'),list):
@@ -242,33 +343,85 @@ def export(b:dict):
     else:words=transcribe(src,start,end,DATA,lambda msg:state[job].update(message=msg),b.get('language') or None)['words']
    dur=end-start;g2=graph
    if plan:plan.data=DATA;plan.job=job;g2=plan.graph(graph,src,width,height,dur)
+   base_label='[base]'
+   if look_chain:
+    g2+=f';[base]{look_chain}[look]';base_label='[look]'
    placement=text_positions(layout,top,position,width,height);hook_y=placement['hook_y'];caption_pos=placement['caption_y'];hook_text=str(b.get('hook',''))
    if plan and plan.template!='none':caption_pos=plan.template_caption_y;hook_text=''
    ass,srt=write_captions(words,style,DATA,job,hook_text,caption_pos,hook_y,width,height,b.get('caption_anim') or 'highlight',b)
    if words:
     (DATA/(job+'.vtt')).write_text(subtitles.write_track(subtitles.parse_track((DATA/srt).read_text(encoding='utf-8'),allow_overlap=True),'vtt',allow_overlap=True),encoding='utf-8')
    if plan:styling.append_ass(DATA/ass,plan,dur)
-   fc=g2+f';[base]ass={ass}[v]'
-   af,amap=plan.audio(dur) if plan else (None,None)
-   if af:fc+=';'+af
-   vmap='[v]';fade_af=None
-   if hooks.fade_on(b) and dur>1.2:
-    fc+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
-    if not af:fade_af=f'afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3'
+   fc_core=g2+f';{base_label}ass={ass}[v]'
+   # Measured audio enhancement, with a conservative fallback to original audio
+   # if a filter is unsupported by the bundled FFmpeg on this computer.
+   try:audio_result=phase6_audio_enhancement.plan(b,src,start,end,has_audio)
+   except Exception as e:audio_result={'filter':None,'evidence':{'enabled':False,'skip_reason':'Audio analysis failed: '+str(e)[:200]}}
+   voice_fx=audio_result['filter'];audio_evidence=audio_result['evidence']
+   fade_video=hooks.fade_on(b) and dur>1.2
+   if fade_video:
+    fc_core+=f';[v]fade=t=in:st=0:d=0.25,fade=t=out:st={max(0,dur-0.3):.2f}:d=0.3[vfade]';vmap='[vfade]'
+   else:vmap='[v]'
+   fade_audio=f'afade=t=in:st=0:d=0.25,afade=t=out:st={max(0,dur-0.3):.2f}:d=0.3' if fade_video else None
+   # Post-mix protection for voice plus any uploaded music bed. The voice chain
+   # already contains its own limiter; styling uses this only when music exists.
+   tail_audio=','.join(part for part in (fade_audio,'alimiter=limit=0.95:attack=5:release=50:level=false') if part)
    state[job].update(message='Rendering vertical clip with '+STYLE_LABELS.get(style,style)+' captions' if words else 'Rendering vertical clip')
-   base=['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',fade_af] if fade_af else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
-   if fps:base+=['-r',str(fps),'-fps_mode','cfr']
-   for encoder in encoders.h264(cq=20,x264_preset='fast',nv_preset='p5'):
-    # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
-    for hw in ((['-hwaccel','auto'],[]) if encoder[1]!='libx264' and encoder[1]!='h264_videotoolbox' else ([],)):
-     r=subprocess.run(base[:4]+hw+base[4:]+encoder+['-pix_fmt','yuv420p',str(out)],capture_output=True,text=True,cwd=str(DATA))
+   def render_attempt(enhance):
+    fx=voice_fx if enhance else None
+    af,amap=plan.audio(dur,fx,tail_audio) if plan else (None,None)
+    local_fc=fc_core+(f';{af}' if af else '')
+    audio_filter=None
+    if not af and has_audio and (fx or fade_audio):
+     audio_filter=','.join(part for part in (fx,fade_audio) if part)
+    cmd=['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(src),*(plan.inputs if plan else []),'-filter_complex',local_fc,'-map',vmap,'-map',amap or '0:a?',*(['-af',audio_filter] if audio_filter else []),'-t',str(dur),'-c:a','aac','-b:a','160k','-movflags','+faststart']
+    if fps:cmd+=['-r',str(fps),'-fps_mode','cfr']
+    for encoder in encoders.h264(cq=20,x264_preset='fast',nv_preset='p5'):
+     # NVIDIA: also decode the source on the GPU (4K VP9/AV1 on the CPU is what pinned it at 100%); retry on the CPU if that fails.
+     for hw in ((['-hwaccel','auto'],[]) if encoder[1]!='libx264' and encoder[1]!='h264_videotoolbox' else ([],)):
+      partial.unlink(missing_ok=True)
+      r=subprocess.run(cmd[:4]+hw+cmd[4:]+encoder+['-pix_fmt','yuv420p',str(partial)],capture_output=True,text=True,cwd=str(DATA))
+      if r.returncode==0:break
      if r.returncode==0:break
-    if r.returncode==0:break
+    return r,encoder,local_fc,audio_filter
+   audio_fallback=None
+   if voice_fx:
+    r,encoder,final_fc,final_af=render_attempt(True)
+    if r.returncode:
+     audio_fallback=(r.stderr or '')[-900:]
+     state[job].update(message='Audio enhancement unavailable; retrying with original audio')
+     r,encoder,final_fc,final_af=render_attempt(False)
+   else:r,encoder,final_fc,final_af=render_attempt(False)
    if r.returncode:raise RuntimeError(r.stderr[-900:])
-   finished={'status':'done','file':job,'meta':probe(out),'encoder':encoder[1],'caption_words':len(words),'srt':f'/text/{job}/srt' if words else None}
-   (DATA/(job+'.json')).write_text(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2),encoding='utf-8')
+   # A zero exit code plus a successful probe is not proof of a playable file.
+   # Decode every frame before reporting success.
+   if not partial.is_file() or partial.stat().st_size<1024:raise RuntimeError('Render produced no usable output file.')
+   decode=subprocess.run(['ffmpeg','-v','error','-i',str(partial),'-f','null','-'],capture_output=True,text=True,timeout=max(120,int(dur*4)))
+   if decode.returncode:raise RuntimeError('Output failed full decode validation: '+(decode.stderr or '')[-900:])
+   audio_applied=bool(voice_fx) and not audio_fallback
+   raw_output_probe=_raw_probe(partial)
+   try:output_audio=phase6_audio_enhancement.output_measure(partial,probe_json=raw_output_probe)
+   except Exception as e:output_audio={'has_audio':False,'error':'measurement failed: '+str(e)[:200]}
+   finished={'status':'done','file':job,'meta':_probe_meta(raw_output_probe),'encoder':encoder[1],'caption_words':len(words),
+             'srt':f'/text/{job}/srt' if words else None,'decode_validated':True,
+             'look':look_evidence,'filter_complex':final_fc,
+             'audio_enhancement':{'applied':audio_applied,'filter':(voice_fx if audio_applied else None),
+                                  'fallback_reason':audio_fallback,'source_audio_preserved':True,
+                                  'phase6':audio_evidence,'output':output_audio},
+             'audio_filter':final_af}
+   partial.replace(out)
+   export_path=storage.EXPORTS/(job+'.mp4')
+   export_mode=storage.publish_file(out,export_path)
+   finished['export_path']=str(export_path)
+   finished['export_publish_mode']=export_mode
+   result_temp=DATA/('.{0}.result.tmp'.format(job))
+   with result_temp.open('w',encoding='utf-8') as handle:
+    handle.write(json.dumps({'source':id,'settings':{**b,'words':words},'result':finished},indent=2));handle.flush();os.fsync(handle.fileno())
+   result_temp.replace(DATA/(job+'.json'))
    state[job]=finished
-  except Exception as e:state[job]={'status':'error','error':str(e)}
+  except Exception as e:
+   _cleanup_failed_export(job,partial)
+   state[job]={'status':'error','error':str(e)}
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 try:LIVE_AUTO_HOURS=max(.25,float(os.environ.get('NEONCLIPPING_LIVE_AUTO_HOURS','3')))   # unattended creator-watch sessions stop after this many hours
 except ValueError:LIVE_AUTO_HOURS=3.0
@@ -340,6 +493,8 @@ def make(b:dict):
  acc='best' if b.get('accurate')=='best' else 'fast'     # the turbo/"accurate" local model was removed: its captions were worse than YouTube's. Only Best Hindi (large-v3) uses a local model on purpose.
  layout=b.get('layout','blur');style=b.get('caption_style',DEFAULT_CAPTION_STYLE);language=b.get('language') or None
  if layout not in {x[0] for x in CATALOG}:raise HTTPException(400,'Choose a valid layout.')
+ try:cam_fill=valid_cam_fill(b.get('cam_fill','cover') or 'cover')
+ except (ValueError,TypeError) as e:raise HTTPException(400,str(e))
  if not languages.valid(language):raise HTTPException(400,'Choose Auto, Hinglish or a language from the list.')
  from translit import to_hinglish
  top_h=b.get('top');cam=b.get('cam') or {'x':0,'y':0,'w':.25,'h':.3};game=b.get('game') or {'x':.25,'y':0,'w':.75,'h':1}
@@ -359,7 +514,7 @@ def make(b:dict):
     fast=float(info.get('duration') or 0)>FAST_OVER and not info.get('is_live') and mode=='fast';title=info.get('title') or ''
     try:
      from captions_yt import from_info
-     yt_words=from_info(info);save(job,{'transcript_source':'YouTube captions' if yt_words else 'speech model'})
+     yt_words=from_info(info,language);save(job,{'transcript_source':'YouTube captions' if yt_words else 'speech model'})
     except Exception:yt_words=None
    if not url and src0:
     try:
@@ -367,6 +522,10 @@ def make(b:dict):
      yt_words=transcripts.cached_source(DATA,src0,language)
      if yt_words:save(job,{'transcript_source':'Saved full-source transcript'})
     except (OSError,ValueError):pass
+   # Discovery cues are script-sensitive. Romanise a copy for Auto/Hinglish so
+   # Devanagari YouTube words can match the same cues as spoken Roman Hinglish;
+   # the exported captions keep the original words and their timestamps.
+   discovery_words=normalize_supplied_words(yt_words,language) if yt_words else None
    save(job,{'fast_path':fast,'title':title})
    import learn, action
    import vision
@@ -437,7 +596,7 @@ def make(b:dict):
       time.sleep(4)
       if beat['live'] and time.monotonic()-beat['seen']>=4:save(job,{'stage':f'Finding moments in audio · working {int(time.monotonic()-t0)}s (long videos take a few minutes)'})
     threading.Thread(target=heartbeat,daemon=True).start()
-    try:found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,scan_report,language,DATA,min_len,False,yt_words,False,W,False,profile,focus_brief,include_phrases,exclude_phrases)
+    try:found,engine=ai_found(moments,discovery_words,duration) if moments else find(p,duration,count,max_len,scan_report,language,DATA,min_len,False,discovery_words,False,W,False,profile,focus_brief,include_phrases,exclude_phrases)
     finally:beat['live']=False
     stage_status=stage_engine.status_fields(found)
     found=choose(found,lambda c:lowres_section(url,c))
@@ -461,8 +620,10 @@ def make(b:dict):
     if url:
      save(job,{'stage':'Downloading source ('+quality_label(src_h)+')','progress':.02});sid,p=app.neon['download'](url,job,src_h)
     else:sid,p=src0.stem,src0
-    meta=probe(p);duration=meta['duration'];save(job,{'source_id':sid,'meta':meta,'stage':'Finding moments','progress':.1})
-    found,engine=ai_found(moments,yt_words,duration) if moments else find(p,duration,count,max_len,lambda f,m:save(job,{'stage':m,'progress':.1+.5*f}),language,DATA,min_len,True,yt_words,mode in ('deep','strong'),W,False,profile,focus_brief,include_phrases,exclude_phrases)
+    if state.get(job,{}).get('cancel_requested'):return
+    meta=probe(p);duration=meta['duration'];save(job,{'source_id':sid,'meta':meta,'stage':'Finding moments','progress':.32,
+                                                        'message':'Source downloaded and validated; scanning locally.'})
+    found,engine=ai_found(moments,discovery_words,duration) if moments else find(p,duration,count,max_len,lambda f,m:save(job,{'stage':m,'progress':.32+.34*f}),language,DATA,min_len,True,discovery_words,mode in ('deep','strong'),W,False,profile,focus_brief,include_phrases,exclude_phrases)
     stage_status=stage_engine.status_fields(found)
     found=choose(found,lambda c:(p,c['start']))
     if not found:
@@ -498,30 +659,38 @@ def make(b:dict):
        cam_track_use=fc.get('cam_track')
      except Exception as e:save(job,{'facecam':{'found':False,'reason':'detection failed: '+str(e)[:80]}})
     lang=language or ('hinglish' if (video_lang.startswith('hi') or c.get('language')=='hi') else None)
-    body={'id':sid2,'start':start,'end':end,'layout':layout,'top':(top_h if isinstance(top_h,(int,float)) and .2<=top_h<=.5 else .32),'captions':True,'caption_style':style,'language':language,'hook':'','suggested_hook':(' '.join(to_hinglish(w) for w in c.get('hook','').split()) if lang=='hinglish' else c.get('hook','')),
+    body={'id':sid2,'start':start,'end':end,'layout':layout,'cam_fill':cam_fill,'top':(top_h if isinstance(top_h,(int,float)) and .2<=top_h<=.5 else .32),'captions':True,'caption_style':style,'language':lang,'hook':'','suggested_hook':(' '.join(to_hinglish(w) for w in c.get('hook','').split()) if lang=='hinglish' else c.get('hook','')),
           'aspect':b.get('aspect','vertical'),'resolution':b.get('resolution',1080),'fps':b.get('fps',0),'title':c.get('title',''),'post_caption':c.get('title',''),'batch_id':job,'source_url':url,'cam':cam_use,'game':game_use,'cam_track':cam_track_use,'features':c.get('features'),'weights_used':W,'moment_profile':profile,'focus_brief':focus_brief,'focus_match':c.get('focus_match'),'visual_review':c.get('visual_review')}
     for k in styling.KEYS+brands.KEYS+hooks.KEYS:
      if b.get(k) not in (None,''):body[k]=b[k]
     if b.get('credit_auto') and uploader and not body.get('credit'):body['credit']='Clip: '+uploader[:40]
-    if acc!='fast' or not c.get('words'):
-     # local speech model: only when you ask for Accurate / Best, or the video has no YouTube captions (local files, Twitch)
+    trusted_words=c.get('word_source') in ('yt','saved') or c.get('language')=='yt'
+    if acc!='fast' or not trusted_words:
+     # Local ASR only when requested or no trusted YouTube/full-source words exist.
+     # base/small scout words rank moments; they are not promoted to final captions.
      save(job,{'stage':f'Accurate captions {i+1}/{len(found)}'})
      body['words']=transcribe(DATA/(sid2+'.mp4'),start,end,DATA,lambda m:None,lang,(large_v3() if acc=='best' else None))['words']
+     caption_source='Local speech recognition'
     else:
      ws=c['words']       # YouTube's own captions: better than a local model on game audio, and no waiting
      if lang=='hinglish':
-      ws=collapse_repeats([dict(w,text=ascii_fold(to_hinglish(w['text'])).strip()) for w in ws if str(w.get('text','')).strip()])
-      ws=[w for w in ws if w['text']]
+      ws=collapse_repeats(romanize_hindi_words(ws))
+      ws=[w for w in ws if str(w.get('text','')).strip()]
      body['words']=ws
-     save(job,{'caption_source':'YouTube captions' if url else 'Saved full-source transcript'})
+     caption_source='YouTube captions' if url else 'Saved full-source transcript'
+    save(job,{'caption_source':caption_source})
     ej=export(body)['job']
     while state.get(ej,{}).get('status')=='running':time.sleep(.7)
     r=state[ej]
     done.append({'viral':min(99,c['score']),'axes':axes(c.get('features') or {}),'file':ej,'start':c['start'],'end':c['end'],'title':c.get('title') or 'Clip %d'%(i+1),'hook':c.get('hook',''),'score':c['score'],'reason':c.get('reason',''),
                  'error':r.get('error'),'srt':r.get('srt'),'visual_review':c.get('visual_review')})
     save(job,{'clips':list(done),'stage':f'Rendered {i+1}/{len(found)}','progress':.6+.4*(i+1)/len(found)})
-   save(job,{'status':'done','stage':'Clips ready','progress':1,'elapsed_seconds':round(time.monotonic()-began,1)})
-  except Exception as e:save(job,{'status':'error','error':str(e)[-600:]})
+   save(job,{'status':'done','stage':'Clips ready','progress':1,'message':'Clips are ready in My clips and Exports.',
+             'error':None,'elapsed_seconds':round(time.monotonic()-began,1)})
+  except Exception as e:
+   if state.get(job,{}).get('cancel_requested'):
+    save(job,{'status':'canceled','stage':'Cancelled','message':'Download canceled; partial source preserved.','error':None,'download_status':'canceled'})
+   else:save(job,{'status':'error','stage':'Import failed','message':str(e)[-600:],'error':str(e)[-600:],'download_status':'error'})
  threading.Thread(target=work,daemon=True).start();return {'job':job}
 LIVE={}
 
@@ -539,10 +708,10 @@ def live_render(sess,start,dur,why,chat_feature):
  real=_dur(out);lap('cut')
  lang=o.get('language') or None;want_caps=o.get('captions',True) is not False
  if want_caps:
-  res=transcribe(out,0,real,DATA,lambda m:None,('hinglish' if lang=='hinglish' else lang),'base')
+  res=transcribe(out,0,real,DATA,lambda m:None,lang,None)   # no hard-coded 'base'; use the same quality gate as manual captions
   words=res['words']
   if res.get('language')=='hi' and lang in (None,'hinglish'):
-   words=[dict(w,text=to_hinglish(w['text'])) for w in words]
+   words=romanize_hindi_words(words)
  else:words=[]
  text=' '.join(w['text'] for w in words);lap('captions')
  title,hook,llm='Live clip','',None
@@ -565,10 +734,12 @@ def live_render(sess,start,dur,why,chat_feature):
  elif hm=='custom' and o.get('hook_text'):hook=str(o['hook_text'])[:70]
  feats={'chat':chat_feature,'words':excite.window_score(words,real),'llm':llm,'loud':loud}
  W=learn.load_weights(DATA);viral=min(99,round(100*learn.score(feats,W)))
- body={'id':name,'start':0,'end':real,'layout':o.get('layout','blur'),'captions':want_caps,'caption_style':o.get('caption_style',DEFAULT_CAPTION_STYLE),'language':None,'hook':hook,'hook_enabled':False,
+ body={'id':name,'start':0,'end':real,'layout':o.get('layout','blur'),'cam_fill':o.get('cam_fill') if o.get('cam_fill') in CAM_FILLS else 'cover','captions':want_caps,'caption_style':o.get('caption_style',DEFAULT_CAPTION_STYLE),'hook':hook,
        'aspect':o.get('aspect','vertical'),'resolution':o.get('resolution',1080),'fps':o.get('fps',0),'title':title,'post_caption':title,'cam':o['cam'],'game':o['game'],'top':o.get('top',.32),'words':words,'features':feats,'weights_used':W,'creator':o.get('creator')}
  for k in styling.KEYS+brands.KEYS+hooks.KEYS:
   if o.get(k) not in (None,''):body[k]=o[k]
+  # Automatic clips must not inherit the style panel's checked hook box or lose their resolved language.
+  body['language']=lang;body['hook_enabled']=False
  lap('score')
  ej=export(body)['job']
  while state.get(ej,{}).get('status')=='running':time.sleep(.3)
@@ -584,7 +755,7 @@ def start_live(target,opts,creator=None,before=24,after=14):
   if s_.state['status'] in ('starting','recording'):raise RuntimeError('A live session is already running. Stop it first.')
  sess=live_session.LiveSession(target,DATA,live_render,before,after)
  sess.creator=creator;sess.auto=bool(creator);sess.max_seconds=LIVE_AUTO_HOURS*3600 if creator else None
- sess.opts={'layout':opts.get('layout','blur'),'caption_style':opts.get('caption_style',DEFAULT_CAPTION_STYLE),'language':opts.get('language') or None,
+ sess.opts={'layout':opts.get('layout','blur'),'cam_fill':opts.get('cam_fill') if opts.get('cam_fill') in CAM_FILLS else 'cover','caption_style':opts.get('caption_style',DEFAULT_CAPTION_STYLE),'language':opts.get('language') or None,
             'cam':opts.get('cam') or {'x':0,'y':0,'w':.25,'h':.3},'game':opts.get('game') or {'x':.25,'y':0,'w':.75,'h':1},
             'aspect':opts.get('aspect','vertical'),'resolution':opts.get('resolution',1080),'fps':opts.get('fps',0),'top':opts.get('top') if isinstance(opts.get('top'),(int,float)) else .32,'creator':creator,
             'captions':opts.get('captions',True) is not False,'hook_mode':opts.get('hook_mode') if opts.get('hook_mode') in ('ai','title','custom') else 'ai','hook_text':str(opts.get('hook_text') or '')[:70]}
@@ -707,6 +878,29 @@ def update_status():
 def update_apply():
  import updater
  ok,msg=updater.apply(ROOT,lambda:any(row.get('status') in ('running','queued','starting','recording') for row in list(state.values())))
+ if not ok:raise HTTPException(409,msg)
+ return {'ok':True,'message':msg}
+
+@app.post('/update/cancel')
+def update_cancel():
+ import updater
+ ok,msg=updater.cancel()
+ if not ok:raise HTTPException(409,msg)
+ return {'ok':True,'message':msg}
+
+@app.post('/update/rollback')
+def update_rollback():
+ """Optional recovery endpoint: restores the verified pre-update backup."""
+ import updater
+ ok,msg=updater.rollback(ROOT)
+ if not ok:raise HTTPException(409,msg)
+ return {'ok':True,'message':msg}
+
+@app.post('/update/recover')
+def update_recover():
+ """Optional recovery endpoint: repairs an incomplete update from the backup."""
+ import updater
+ ok,msg=updater.recover(ROOT)
  if not ok:raise HTTPException(409,msg)
  return {'ok':True,'message':msg}
 

@@ -479,7 +479,7 @@ class GateFRecoveryCancellationDeterminism(unittest.TestCase):
 
 EXPECTED_ROUTES = frozenset({
     "/", "/ai/answers", "/ai/parts", "/analysis/{job}", "/analyze", "/assets/{name}",
-    "/brands", "/bundles", "/bundles/{token}", "/captions/convert", "/captions/parse",
+    "/brands", "/bundles", "/bundles/{token}", "/cancel/{job}", "/captions/convert", "/captions/parse",
     "/clips/reedit", "/clips/{file}/edit", "/creators", "/creators/{cid}/auto",
     "/creators/{cid}/check", "/creators/{cid}/layout", "/creators/{cid}/remove",
     "/donate", "/export", "/facecam/detect", "/feedback", "/feedback/summary",
@@ -489,9 +489,11 @@ EXPECTED_ROUTES = frozenset({
     "/make/{job}", "/manifest.webmanifest", "/media/{id}", "/phone-icon.svg",
     "/phone/newpin", "/phone/status", "/preview/{job}/{index}", "/queue",
     "/queue/pause", "/queue/{job}/{action}", "/report/download", "/report/info",
-    "/report/log", "/report/send", "/runtime", "/status/{id}", "/supporters",
+    "/report/log", "/report/send", "/runtime", "/storage", "/storage/open/{kind}",
+    "/status/{id}", "/supporters",
     "/text/{id}/{kind}", "/transcribe", "/transcripts/import", "/transcripts/load",
-    "/transcripts/search", "/update/apply", "/update/status", "/upload",
+    "/transcripts/search", "/update/apply", "/update/cancel", "/update/recover",
+    "/update/rollback", "/update/status", "/upload",
     "/upload-asset", "/vision/frame/{key}/{index}", "/vision/review", "/vision/status",
 })
 

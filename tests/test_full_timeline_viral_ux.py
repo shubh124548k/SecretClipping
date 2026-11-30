@@ -93,10 +93,9 @@ class FullTimelineViralUx(unittest.TestCase):
                 self.assertNotIn('viral_score', _source(name))
                 self.assertNotIn('viral_probability', _source(name))
 
-    def test_managed_storage_stays_under_the_b_drive_project(self):
-        self.assertEqual(storage.PROJECT_ROOT.drive.upper(), 'B:')
-        self.assertTrue(storage.DATA.is_relative_to(storage.PROJECT_ROOT))
-        self.assertTrue(str(storage.DATA).lower().startswith('b:\\secretclipping'))
+    def test_managed_storage_stays_under_the_active_storage_root(self):
+        self.assertEqual(storage.PROJECT_ROOT, storage.STORAGE_ROOT)
+        self.assertTrue(storage.DATA.is_relative_to(storage.STORAGE_ROOT))
 
 
 if __name__ == '__main__':

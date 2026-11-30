@@ -8,7 +8,7 @@ from pathlib import Path
 from fastapi import HTTPException
 from captions import VALID_STYLES, DEFAULT_CAPTION_STYLE
 
-CHANGE_KEYS = {'aspect','resolution','fps','layout','top','cam','game','cam_track','caption_style','caption_y','captions','hook','title','post_caption'}
+CHANGE_KEYS = {'aspect','resolution','fps','layout','cam_fill','top','cam','game','cam_track','caption_style','caption_y','captions','hook','title','post_caption'}
 from styling import KEYS as STYLE_KEYS
 from brands import KEYS as BRAND_KEYS,appearance
 from hooks import KEYS as HOOK_KEYS,settings as hook_settings
@@ -174,8 +174,9 @@ def attach(app,data,state,probe,export,save):
                 settings['words']=trim_words(settings['words'],trim_start-float(settings['start']),trim_end-trim_start)
                 settings['start']=trim_start;settings['end']=trim_end
             # Validate all inputs synchronously before scheduling any work.
-            from layouts import geometry, output_settings
+            from layouts import geometry, output_settings, valid_cam_fill
             try:
+                valid_cam_fill(settings.get('cam_fill','cover') or 'cover')
                 width,height,_=output_settings(settings)
                 appearance(settings)
                 hook_settings(settings)

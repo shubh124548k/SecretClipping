@@ -5,6 +5,11 @@ import math
 import threading
 import unicodedata
 import uuid
+import languages
+
+def language_ok(language):
+    """Auto or any supported menu language; the hardcoded four-language check rejected valid menu choices."""
+    return languages.valid(language)
 
 def cached_source(data,path,language=None):
     st=path.stat();key=hashlib.sha256(f'{path.stem}:{st.st_size}:{st.st_mtime_ns}:{language}'.encode()).hexdigest()
@@ -41,7 +46,7 @@ def attach(app,data,state,probe,transcribe):
         name=str(body.get('id',''))
         if not name.isalnum() or not (data/(name+'.mp4')).exists():raise HTTPException(400,'Load a source video first.')
         path=data/(name+'.mp4');duration=float(probe(path)['duration']);language=body.get('language') or None
-        if language not in (None,'hi','hinglish','en'):raise HTTPException(400,'Choose a supported transcript language.')
+        if not language_ok(language):raise HTTPException(400,'Choose a supported transcript language.')
         st=path.stat();key=hashlib.sha256(f'{name}:{st.st_size}:{st.st_mtime_ns}:{language}'.encode()).hexdigest()
         return name,path,duration,language,key
     def write(key,record):
@@ -66,6 +71,8 @@ def attach(app,data,state,probe,transcribe):
             # Existing word-timed sources can retain exact timings through the API.
             words=validate_words(body['words'] if 'words' in body else words_from(text,0,duration),duration,200000)
             if not words:raise ValueError('No words fall within the source video.')
+            from captions import normalize_supplied_words
+            words=normalize_supplied_words(words,language)
             with lock:write(key,{'key':key,'source_id':name,'duration':duration,'language':language,'words':words,'origin':'Imported word-timed transcript' if 'words' in body else 'Imported subtitles (estimated within-cue word timings)'})
             return read(key)
         except (ValueError,TypeError,KeyError,OverflowError) as error:raise HTTPException(400,str(error))
@@ -90,13 +97,11 @@ def attach(app,data,state,probe,transcribe):
                         if allowed(url) and ('youtu.be' in url or 'youtube.com' in url):
                             state[job].update(message='Reading the source YouTube captions before trying local recognition…')
                             with ytdl.YDL({'quiet':True,'no_warnings':True,'skip_download':True,'noplaylist':True,'socket_timeout':15,'retries':1}) as downloader:info=downloader.extract_info(url,download=False)
-                            words=from_info(info)
-                            if words and language=='hinglish':
-                                from captions import ascii_fold
-                                from translit import to_hinglish
-                                words=[dict(word,text=ascii_fold(to_hinglish(word['text']))) for word in words]
-                                words=[word for word in words if word['text'].strip()]
-                            if words:origin='YouTube source captions'
+                            words=from_info(info,language)
+                            if words and language in (None,'hinglish'):
+                             # Auto means Hindi -> Hinglish; detect Devanagari per word and leave Latin words alone.
+                             from captions import normalize_supplied_words
+                             words=normalize_supplied_words(words,language)
                     except Exception:words=None
                 if words is None:words=transcribe(path,0,duration,data,lambda message:state[job].update(message=message),language)['words']
                 record={'key':key,'source_id':name,'duration':duration,'language':language,'words':words,'origin':origin}

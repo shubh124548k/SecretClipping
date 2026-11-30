@@ -151,8 +151,12 @@ class Facecam(unittest.TestCase):
             if name in ('stack', 'bottom', 'fill', 'game', 'pip_tl', 'pip_tr', 'pip_bl', 'pip_br', 'circle', 'side'):
                 self.assertIn('between(t,', graph, name)   # FFmpeg evaluates crop x/y per frame by default
             if name == 'side':
-                self.assertIn('force_original_aspect_ratio=decrease', graph)
-                self.assertIn('boxblur=12:4', graph)   # facecam slot is filled, not black-letterboxed
+                self.assertNotIn('boxblur', graph)     # default is a sharp cover crop
+                blurred = layouts.render_graph(name, rects, .32, 1080, 1920,
+                                               cam_track=track, source_size=(1280, 720),
+                                               cam_fill='blur')
+                self.assertIn('force_original_aspect_ratio=decrease', blurred)
+                self.assertIn('boxblur=12:4', blurred)   # deliberate legacy fill is still selectable
             if name == 'game':
                 self.assertIn('crop=1000:700:0:20', graph)     # selected gameplay, never the full frame
 
@@ -228,12 +232,16 @@ class RenderHandoff(unittest.TestCase):
         self.assertIn("$('height-control').hidden=layout==='blur';", script)
 
     def test_facecam_slot_fills_the_bars_without_cropping_the_face(self):
-        graph = layouts.render_graph('stack', [(100, 20, 200, 150), (0, 0, 1000, 700)],
-                                     .32, 1080, 1920)
-        self.assertIn('force_original_aspect_ratio=decrease', graph)
+        rects = [(100, 20, 200, 150), (0, 0, 1000, 700)]
+        graph = layouts.render_graph('stack', rects, .32, 1080, 1920)
+        self.assertNotIn('force_original_aspect_ratio=decrease', graph)
         self.assertIn('force_original_aspect_ratio=increase', graph)   # gameplay still fills
-        self.assertIn('boxblur=12:4', graph)
+        self.assertNotIn('boxblur', graph)
         self.assertNotIn('(ow-iw)/2:(oh-ih)/2:black', graph)
+        # Opt-in legacy fill keeps the complete webcam frame with soft side bars.
+        blurred = layouts.render_graph('stack', rects, .32, 1080, 1920, cam_fill='blur')
+        self.assertIn('force_original_aspect_ratio=decrease', blurred)
+        self.assertIn('boxblur=12:4', blurred)
 
 
 if __name__ == '__main__':

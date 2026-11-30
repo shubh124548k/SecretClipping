@@ -155,8 +155,20 @@
   };
 })();
 </script>
-<header><div class="eyebrow">LOCAL CREATIVE STUDIO</div><div class="top"><h1>Your video. <em>Understood in full.</em></h1><span class="sc4-header-status"><i aria-hidden="true"></i>Private workspace · ready</span></div><p>Understand the whole video locally, then find and shape the moments worth clipping.</p></header><div class="flow-map" role="note" aria-label="Workflow overview, not a progress indicator"><span class="flow-step"><i>·</i>Video input</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Clip settings</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Make</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Results</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Preview / edit / export</span></div><div class="update-bar" id="update-bar" hidden><span id="update-text"></span><span class="update-actions"><button class="primary" id="update-now" type="button">Update now</button><button class="secondary" id="update-cancel" type="button" hidden>Cancel</button><label class="check"><input id="update-auto" type="checkbox" checked> Update automatically when idle</label></span></div><section id="editor-view">
-<section class="panel import-panel"><div class="section-head"><h2><span class="step">01</span> Bring your video</h2><label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label></div><div class="url-row"><input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link"><label class="srcq-inline" title="How sharp the video downloaded from YouTube is. 1080p is the default; choose 4K for the sharpest source (slower, much more disk)."><span>Download quality</span><select id="srcq"><option value="1080" selected>1080p (default)</option><option value="2160">4K (slower, big file)</option><option value="1440">1440p</option><option value="720">720p (fastest)</option><option value="480">480p (saves data)</option><option value="360">360p (lowest data)</option></select></label><button class="primary" id="link">Get preview ↗</button><button class="primary make" id="make">⚡ Make clips</button></div><div class="make-row"><span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span></div><div id="make-results" hidden><div class="progress-track"><div id="make-progress"></div></div><b id="make-status"></b><div id="make-grid" class="make-grid"></div></div><section id="sc6-processing" class="panel sc6-processing" hidden aria-label="Video understanding progress"><div class="sc6-visual" aria-hidden="true"><div class="sc6-orbit"></div><div class="sc6-orbit sc6-orbit--inner"></div><div class="sc6-crystal"></div><div class="sc6-idle-note">OBSERVING REAL BACKEND STATE</div></div><div class="sc6-body"><div class="sc6-head"><h3 class="sc6-title">Understanding the whole source</h3><span class="sc6-state" id="sc6-state">Idle</span></div><p class="sc6-current" id="sc6-current" role="status">Waiting for a real processing update.</p><div class="sc6-progress sc6-progress--indeterminate" id="sc6-progress"><div class="sc6-progress__fill" id="sc6-progress-fill"></div></div><p class="sc6-progress-label" id="sc6-progress-label">No processing task is running.</p><div class="sc6-subhead">Observed stages</div><ul class="sc6-stages" id="sc6-stages"></ul><div class="sc6-coverage" id="sc6-coverage" hidden><div class="sc6-subhead">Timeline coverage</div><div class="sc6-coverage__track"><div class="sc6-coverage__fill" id="sc6-coverage-fill"></div></div><div class="sc6-coverage__label" id="sc6-coverage-label"></div></div><div class="sc6-metrics" id="sc6-metrics" hidden></div><div class="sc6-error" id="sc6-error" role="alert" hidden></div><div class="sc6-complete" id="sc6-complete" hidden><span id="sc6-complete-text"></span><button class="sc6-view" id="sc6-view" type="button">View clips ↓</button></div></div></section><div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full source downloads.</div><div class="progress-track" hidden id="progress-wrap"><div id="progress"></div></div><div id="frames" class="frames"></div><label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label></section><details class="panel" id="queue-panel"><summary><b>Processing queue</b> · save batches for later</summary><p class="muted">Queue video links, pause waiting work, or retry an interrupted job. Running work is kept safe.</p><label>Video links, one per line<textarea id="queue-urls" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label><div class="controls"><label>Start after (optional)<input id="queue-time" type="datetime-local"></label><button class="secondary" id="queue-add">Add videos to queue</button><button id="queue-pause">Pause queue</button><button id="queue-refresh">Refresh queue</button></div><div id="queue-list"></div></details>
+<header><div class="eyebrow">LOCAL CREATIVE STUDIO</div><div class="top"><h1>Your video. <em>Understood in full.</em></h1><span class="sc4-header-status"><i aria-hidden="true"></i>Private workspace · ready</span></div><p>Understand the whole video locally, then find and shape the moments worth clipping.</p></header><div class="flow-map" role="note" aria-label="Workflow overview, not a progress indicator"><span class="flow-step"><i>·</i>Video input</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Clip settings</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Make</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Results</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Preview / edit / export</span></div>
+<div class="update-bar" id="update-bar" hidden>
+  <span id="update-text"></span>
+  <span class="update-progress" id="update-progress" hidden>
+    <i id="update-progress-fill"></i>
+    <span id="update-progress-label">Preparing update...</span>
+  </span>
+  <span class="update-actions">
+    <button class="primary" id="update-now" type="button">Update now</button>
+    <button class="secondary" id="update-cancel" type="button" hidden>Cancel download</button>
+    <label class="check"><input id="update-auto" type="checkbox"> Update automatically when idle</label>
+  </span>
+</div><section id="editor-view">
+<section class="panel import-panel"><div class="section-head"><h2><span class="step">01</span> Bring your video</h2><label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label></div><div class="url-row"><input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link"><label class="srcq-inline" title="How sharp the video downloaded from YouTube is. 1080p is the default; choose 4K for the sharpest source (slower, much more disk)."><span>Download quality</span><select id="srcq"><option value="1080" selected>1080p (default)</option><option value="2160">4K (slower, big file)</option><option value="1440">1440p</option><option value="720">720p (fastest)</option><option value="480">480p (saves data)</option><option value="360">360p (lowest data)</option></select></label><button class="primary" id="link">Get preview ↗</button><button class="primary make" id="make">⚡ Make clips</button></div><div class="make-row"><span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span></div><div id="make-results" hidden><div class="progress-track"><div id="make-progress"></div></div><b id="make-status"></b><button class="secondary" id="cancel-make" hidden>Cancel download</button><div id="make-grid" class="make-grid"></div></div><section id="sc6-processing" class="panel sc6-processing" hidden aria-label="Video understanding progress"><div class="sc6-visual" aria-hidden="true"><div class="sc6-orbit"></div><div class="sc6-orbit sc6-orbit--inner"></div><div class="sc6-crystal"></div><div class="sc6-idle-note">OBSERVING REAL BACKEND STATE</div></div><div class="sc6-body"><div class="sc6-head"><h3 class="sc6-title">Understanding the whole source</h3><span class="sc6-state" id="sc6-state">Idle</span></div><p class="sc6-current" id="sc6-current" role="status">Waiting for a real processing update.</p><div class="sc6-progress sc6-progress--indeterminate" id="sc6-progress"><div class="sc6-progress__fill" id="sc6-progress-fill"></div></div><p class="sc6-progress-label" id="sc6-progress-label">No processing task is running.</p><div class="sc6-subhead">Observed stages</div><ul class="sc6-stages" id="sc6-stages"></ul><div class="sc6-coverage" id="sc6-coverage" hidden><div class="sc6-subhead">Timeline coverage</div><div class="sc6-coverage__track"><div class="sc6-coverage__fill" id="sc6-coverage-fill"></div></div><div class="sc6-coverage__label" id="sc6-coverage-label"></div></div><div class="sc6-metrics" id="sc6-metrics" hidden></div><div class="sc6-error" id="sc6-error" role="alert" hidden></div><div class="sc6-complete" id="sc6-complete" hidden><span id="sc6-complete-text"></span><button class="sc6-view" id="sc6-view" type="button">View clips ↓</button></div></div></section><div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full source downloads.</div><div class="progress-track" hidden id="progress-wrap"><div id="progress"></div></div><button class="secondary" id="cancel-import" hidden>Cancel download</button><div id="frames" class="frames"></div><label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label></section><details class="panel" id="storage-panel"><summary><b>Where your files are saved</b> · validated B: only</summary><p class="muted">Every Studio-managed file stays inside the fixed project storage boundary. Nothing is written inside the ZIP, runtime Python folders or a temporary system folder.</p><div id="storage-list" class="storage-list">Loading validated folders…</div><div class="controls"><button class="secondary" id="storage-refresh">Refresh folder details</button><button class="secondary" data-storage-open="original_videos">Open original videos</button><button class="secondary" data-storage-open="processing">Open processing</button><button class="secondary" data-storage-open="projects">Open projects</button><button class="secondary" data-storage-open="exports">Open exports</button><button class="secondary" data-storage-open="my_clips">Open My clips</button><button class="secondary" data-storage-open="logs">Open logs</button><button class="secondary" data-storage-open="cache">Open cache</button></div></details><details class="panel" id="queue-panel"><summary><b>Processing queue</b> · save batches for later</summary><p class="muted">Queue video links, pause waiting work, or retry an interrupted job. Running work is kept safe.</p><label>Video links, one per line<textarea id="queue-urls" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label><div class="controls"><label>Start after (optional)<input id="queue-time" type="datetime-local"></label><button class="secondary" id="queue-add">Add videos to queue</button><button id="queue-pause">Pause queue</button><button id="queue-refresh">Refresh queue</button></div><div id="queue-list"></div></details>
 <details class="panel" id="ai-panel"><summary><b>🤖 Long stream? Let a free chatbot pick the moments</b> <span class="pill">NEW</span></summary>
 <p class="muted">A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and SecretClipping downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by SecretClipping.</p>
 <div class="url-row"><input id="ai-url" type="text" placeholder="YouTube video link (a finished stream or video)"><button class="primary" id="ai-split">1 · Split into parts</button></div>
@@ -169,7 +181,7 @@
 <div id="ai-moments"></div></details>
 <section class="panel creators-panel"><div class="section-head"><h2>👥 Creators <span class="pill">NEW</span></h2><span class="muted">add a streamer once, clips start by themselves when they go live</span></div><div class="url-row"><input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)"><button class="primary" id="creator-add">+ Add creator</button></div><div class="import-note">SecretClipping checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them (press “Use my current layout” to change it later). One stream at a time. Keep SecretClipping open; unattended recordings stop after 3 hours (a new one starts if they are still live), and the big recording file is deleted after the clips are cut.</div><div id="creator-note" class="muted"></div><div id="creator-list"></div></section>
 <section class="panel live-panel"><div class="section-head"><h2>⚡ Live clipping <span class="pill">NEW</span></h2><span class="muted">clips while the stream is on</span></div><div class="url-row"><input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link"><button class="primary" id="live-start">● Start live clipping</button></div><div class="import-note">Records the stream, watches chat speed and cuts a clip around every chat spike (starting ~24 s before it). Uses your layout, facecam boxes, caption style and language from the steps below. Works only while the stream is live.</div><div id="live-box" hidden><div class="live-stats" id="live-stats"></div><div class="live-actions"><button class="secondary" id="live-now">✂ Clip the last 30 s now</button><button class="secondary" id="live-stop">■ Stop</button></div><div id="live-grid" class="make-grid"></div></div></section>
-<section class="panel"><div class="section-head"><h2><span class="step">02</span> Make it your format</h2><span class="muted">9:16 · 1080 × 1920</span></div><div class="controls"><label>Caption accuracy<select id="accurate"><option value="fast" selected>YouTube captions (default)</option><option value="best">Best Hindi: large-v3 (slow)</option></select></label><label>Mode<select id="mode"><option value="fast">⚡ Fast (~2-3 min)</option><option value="deep">🔬 Deep (slower, smarter)</option><option value="strong" selected>★ Strong (full coverage, evidence-first)</option></select></label><label>Clips<input id="count" type="number" min="1" max="12" value="4"></label><label>Min length (s)<input id="minlen" type="number" min="5" max="120" value="30"></label><label>Max length (s)<input id="length" type="number" min="10" max="180" value="60"></label><button class="secondary" id="analyze">✦ Find highlights</button><span class="muted">Movement + audio activity.<br>Review each candidate.</span></div><div class="controls output-controls"><label>Output format<select id="aspect"><option value="vertical">9:16 · Shorts / Reels</option><option value="square">1:1 · Square</option><option value="portrait">4:5 · Feed</option><option value="threefour">3:4 · Portrait</option><option value="landscape">16:9 · YouTube</option></select></label><label>Resolution<select id="resolution"><option value="720">720</option><option value="1080" selected>1080</option><option value="2160">2160 · 4K</option></select></label><label>Frame rate<select id="fps"><option value="0">Keep original</option><option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></label></div><div class="layout-grid" id="layouts"><button class="choice active" data-layout="stack"><span class="mini stack-mini"><i></i><i></i></span><b>Face + gameplay</b><small>Choose both areas</small></button><button class="choice" data-layout="blur"><span class="mini blur-mini"><i></i></span><b>Blurred fill</b><small>Keep the wider frame</small></button><button class="choice" data-layout="fill"><span class="mini fill-mini"><i></i></span><b>Fill screen</b><small>Bold centre crop</small></button><button class="choice" data-layout="game"><span class="mini game-mini"><i></i></span><b>Gameplay only</b><small>Use your selected area</small></button></div><div class="preset-row"><b>Facecam position</b><button class="chip" data-preset="tl">↖ Top-left</button><button class="chip" data-preset="tr">↗ Top-right</button><button class="chip" data-preset="bl">↙ Bottom-left</button><button class="chip" data-preset="br">↘ Bottom-right</button><button class="chip" data-preset="bc">⬇ Bottom-centre</button><button class="chip" data-preset="none">No facecam</button><span class="muted" id="preset-note">Pick one, or draw the boxes yourself in step 03.</span></div></section>
+<section class="panel"><div class="section-head"><h2><span class="step">02</span> Make it your format</h2><span class="muted">9:16 · 1080 × 1920</span></div><div class="controls"><label>Caption accuracy<select id="accurate"><option value="fast" selected>YouTube captions (default)</option><option value="best">Best Hindi: large-v3 (slow)</option></select></label><label>Mode<select id="mode"><option value="fast">⚡ Fast (~2-3 min)</option><option value="deep">🔬 Deep (slower, smarter)</option><option value="strong" selected>★ Strong (full coverage, evidence-first)</option></select></label><label>Clips<input id="count" type="number" min="1" max="12" value="4"></label><label>Min length (s)<input id="minlen" type="number" min="5" max="120" value="30"></label><label>Max length (s)<input id="length" type="number" min="10" max="180" value="60"></label><button class="secondary" id="analyze">✦ Find highlights</button><span class="muted">Movement + audio activity.<br>Review each candidate.</span></div><div class="controls output-controls"><label>Output format<select id="aspect"><option value="vertical">9:16 · Shorts / Reels</option><option value="square">1:1 · Square</option><option value="portrait">4:5 · Feed</option><option value="threefour">3:4 · Portrait</option><option value="landscape">16:9 · YouTube</option></select></label><label>Resolution<select id="resolution"><option value="720">720</option><option value="1080" selected>1080</option><option value="2160">2160 · 4K</option></select></label><label>Frame rate<select id="fps"><option value="0">Keep original</option><option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></label></div><div class="layout-grid" id="layouts"><button class="choice active" data-layout="stack"><span class="mini stack-mini"><i></i><i></i></span><b>Face + gameplay</b><small>Choose both areas</small></button><button class="choice" data-layout="blur"><span class="mini blur-mini"><i></i></span><b>Blurred fill</b><small>Keep the wider frame</small></button><button class="choice" data-layout="fill"><span class="mini fill-mini"><i></i></span><b>Fill screen</b><small>Bold centre crop</small></button><button class="choice" data-layout="game"><span class="mini game-mini"><i></i></span><b>Gameplay only</b><small>Use your selected area</small></button></div><div class="preset-row"><b>Facecam position</b><label class="cam-fill-option">Facecam fill<select id="cam-fill"><option value="cover" selected>Cover (sharp)</option><option value="blur">Blur side fill</option></select></label><button class="chip" data-preset="tl">↖ Top-left</button><button class="chip" data-preset="tr">↗ Top-right</button><button class="chip" data-preset="bl">↙ Bottom-left</button><button class="chip" data-preset="br">↘ Bottom-right</button><button class="chip" data-preset="bc">⬇ Bottom-centre</button><button class="chip" data-preset="none">No facecam</button><span class="muted" id="preset-note">Pick one, or draw the boxes yourself in step 03.</span></div></section>
 <section class="panel"><div class="section-head"><h2><span class="step">03</span> Frame your moment</h2><span class="pill" id="source-mode">NO SOURCE YET</span></div><div class="candidate-row"><select id="recent"><option>No highlights yet</option></select><button id="import">Open highlight</button></div><div class="workspace"><div class="source-side"><div class="toolbar"><button id="cam" class="active">▣ Facecam area</button><button id="game">▣ Gameplay area</button><button id="save">Save layout</button><button id="load">Load layout</button></div><div class="side-head"><b>Source frame</b><small>Draw the facecam and gameplay boxes</small></div><div class="canvas-wrap"><canvas id="source" width="960" height="540"></canvas><div id="empty-source">Your preview frames appear here.<small>Draw the facecam and gameplay boxes directly on a frame.</small></div></div><details class="cam-look" id="cam-look"><summary><b>Facecam look</b> <small>contrast, brightness, colour, clarity (facecam only)</small></summary><div class="controls"><label>Contrast <output id="cam-contrast-o">1.00</output><input id="cam-contrast" type="range" min="0.5" max="2" step="0.05" value="1"></label><label>Brightness <output id="cam-brightness-o">0.00</output><input id="cam-brightness" type="range" min="-0.3" max="0.3" step="0.02" value="0"></label><label>Colour <output id="cam-saturation-o">1.00</output><input id="cam-saturation" type="range" min="0" max="2" step="0.05" value="1"></label><label>Clarity <output id="cam-clarity-o">0.00</output><input id="cam-clarity" type="range" min="0" max="1.5" step="0.05" value="0"></label><button class="secondary" id="cam-reset" type="button">Reset</button></div></details><div class="player-card"><div class="player-head"><b>Source player</b><small>Play, then set Start / End below</small></div><video id="video" controls preload="metadata"></video><div class="range-row"><label>Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label><label>End / sec<input id="end" type="number" value="30" min="0" step=".1"></label><label id="height-control">Face size <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label></div></div></div><aside class="preview-side"><div class="eyebrow">YOUR VERTICAL CUT</div><canvas id="preview" width="540" height="960"></canvas><small>Layout + caption style preview</small><label class="toggle"><input id="safe-zones" type="checkbox"> Show platform safe zones</label></aside></div></section>
 <section class="panel"><div class="section-head"><h2><span class="step">04</span> Give it a voice</h2><label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label></div><div class="caption-styles"><button class="caption-choice active pulse" data-style="pulse"><span>THIS IS <strong>WILD</strong></span><b>Pulse Motion</b><small>Soft pop, cyan glow</small></button><button class="caption-choice flow" data-style="flow"><span>This is <strong>wild</strong>.</span><b>Flow</b><small>Gentle reveal, clean lines</small></button><button class="caption-choice depth" data-style="depth"><span>THIS IS <strong>WILD</strong></span><b>Depth Strike</b><small>Layered shadow, gold punch</small></button><button class="caption-choice wave" data-style="wave"><span>THIS IS <strong>WILD</strong></span><b>Sync Wave</b><small>Word-by-word blue wave</small></button><button class="caption-choice cinematic" data-style="cinematic"><span>This is <strong>wild</strong>.</span><b>Cinematic Motion</b><small>Balanced two-line reveal</small></button></div><div class="controls"><label>Spoken language<select id="language"><option value="">Auto (Hindi → Hinglish)</option><option value="hinglish">Hinglish (Hindi in English letters)</option><option value="hi">हिंदी (Devanagari)</option><option value="en">English</option><optgroup label="More languages (captions use your installed fonts)"><option value="ur">Urdu · اردو</option><option value="bn">Bengali · বাংলা</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="ne">Nepali · नेपाली</option><option value="si">Sinhala · සිංහල</option><option value="ar">Arabic · العربية</option><option value="fa">Persian · فارسی</option><option value="he">Hebrew · עברית</option><option value="tr">Turkish · Türkçe</option><option value="ru">Russian · Русский</option><option value="uk">Ukrainian · Українська</option><option value="pl">Polish · Polski</option><option value="cs">Czech · Čeština</option><option value="sk">Slovak · Slovenčina</option><option value="hu">Hungarian · Magyar</option><option value="ro">Romanian · Română</option><option value="bg">Bulgarian · Български</option><option value="sr">Serbian · Српски</option><option value="hr">Croatian · Hrvatski</option><option value="el">Greek · Ελληνικά</option><option value="de">German · Deutsch</option><option value="fr">French · Français</option><option value="es">Spanish · Español</option><option value="pt">Portuguese · Português</option><option value="it">Italian · Italiano</option><option value="nl">Dutch · Nederlands</option><option value="ca">Catalan · Català</option><option value="sv">Swedish · Svenska</option><option value="da">Danish · Dansk</option><option value="no">Norwegian · Norsk</option><option value="fi">Finnish · Suomi</option><option value="is">Icelandic · Íslenska</option><option value="id">Indonesian · Bahasa Indonesia</option><option value="ms">Malay · Bahasa Melayu</option><option value="tl">Filipino · Tagalog</option><option value="vi">Vietnamese · Tiếng Việt</option><option value="th">Thai · ไทย</option><option value="zh">Chinese · 中文</option><option value="ja">Japanese · 日本語</option><option value="ko">Korean · 한국어</option><option value="sw">Swahili · Kiswahili</option><option value="af">Afrikaans · Afrikaans</option><option value="am">Amharic · አማርኛ</option><option value="az">Azerbaijani · Azərbaycan</option></optgroup></select></label><label>Caption height<input id="caption-y" type="range" min="500" max="1750" value="1450"></label><button id="transcribe" class="secondary">Generate subtitles</button></div><p class="muted">Transcribes your selected time range locally. First use downloads a speech model. Check names and Hindi / English words before posting.</p><label class="toggle"><input id="timing-editor" type="checkbox"> Edit word timings</label><div class="controls"><label>Shift captions (seconds)<input id="caption-shift" type="number" step="0.1" value="0.5"></label><button id="shift-captions">Shift all words</button></div><div id="words" class="word-editor"></div><div class="copy-grid"><label>Opening hook / optional<input id="hook" placeholder="Add your own opening line" maxlength="65"></label><label>Clip title<input id="clip-title" placeholder="Give this clip a name"></label></div><label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label></section>
 <section class="panel" id="style-panel"><div class="section-head"><h2><span class="step">05</span> Style &amp; extras</h2><span class="pill">NEW</span></div>
@@ -206,10 +218,33 @@
 <label><span>Peak volume <output id="st-mp-o">85</output>%</span><input id="st-music-peak" type="range" min="0" max="100" value="85"></label>
 <label>Riser seconds<input id="st-music-riser" type="number" min="1" max="15" step="1" value="4"></label>
 </div>
+<details class="cam-look" id="finish-look"><summary><b>Finishing &amp; voice</b> <small>whole-frame colour, clarity and measured sound</small></summary>
+<div class="controls">
+<label><span>Overall colour <output id="st-saturation-o">1.03</output></span><input id="st-saturation" type="range" min="0.90" max="1.12" step="0.01" value="1.03"></label>
+<label><span>Clarity <output id="st-clarity-o">100</output>%</span><input id="st-clarity" type="range" min="0" max="100" step="5" value="100"></label>
+</div>
+<div class="controls">
+<label><span>Red <output id="st-hsl-red-o">100</output>%</span><input id="st-hsl-red" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Orange <output id="st-hsl-orange-o">100</output>%</span><input id="st-hsl-orange" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Yellow <output id="st-hsl-yellow-o">100</output>%</span><input id="st-hsl-yellow" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Green <output id="st-hsl-green-o">100</output>%</span><input id="st-hsl-green" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Cyan <output id="st-hsl-cyan-o">100</output>%</span><input id="st-hsl-cyan" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Blue <output id="st-hsl-blue-o">100</output>%</span><input id="st-hsl-blue" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Purple <output id="st-hsl-purple-o">100</output>%</span><input id="st-hsl-purple" type="range" min="0" max="200" step="5" value="100"></label>
+<label><span>Magenta <output id="st-hsl-magenta-o">100</output>%</span><input id="st-hsl-magenta" type="range" min="0" max="200" step="5" value="100"></label>
+</div>
+<div class="controls">
+<label class="check"><input id="st-audio-enhance" type="checkbox" checked> Enhance voice with measured, time-preserving filters</label>
+<label>Audio profile<select id="st-audio-profile"><option value="auto">Auto (measure this clip)</option><option value="clean">Clean</option><option value="speech">Speech</option><option value="noisy">Noisy</option><option value="clipped">Clipped</option><option value="quiet">Quiet</option><option value="varying">Varying</option><option value="loud">Loud</option><option value="off">Off</option></select></label>
+<label>Loudness target (LUFS)<input id="st-audio-lufs" type="number" min="-20" max="-14" step="0.5" value="-16"></label>
+<label>Max noise reduction<input id="st-audio-nr" type="number" min="0" max="20" step="1" value="12"></label>
+</div>
+<p class="muted">100% colour is neutral. Orange and purple share overlapping native colour masks rather than eight independent bands. Voice enhancement measures the exact export window; if a filter is unsupported, the original audio is kept.</p>
+</details>
 <div class="import-note">The music sits low under the voice, then rises to its peak volume in the last seconds. Your logo, music and image stay on this computer.</div>
 <div class="controls"><button class="secondary" id="st-reset">Reset all style options</button></div></section>
 <section class="panel" id="saved-edit" hidden><h2>Edit saved clips</h2><h3 style="margin-top:18px">Speaker position &amp; shape · 11 layouts</h3><div id="edit-layouts" class="layout-grid"></div><label>Speaker size<input id="edit-top" type="range" min="20" max="50" value="32"></label><p class="muted">Reuse the saved video, selected moments and subtitle timings. Only the final MP4 is exported again. <b>To cut the clip shorter</b> (for example to remove a spoken part), change <b>Start / End</b> above and press <b>Only this clip</b>; the subtitles move with the cut. Each clip keeps its own transcript.</p><div class="controls" style="margin-top:14px"><button class="primary" id="apply-video">Apply to all clips of this video</button><button class="secondary" id="apply-one">Only this clip</button><button id="download-bundle">Download video’s clips ZIP</button><a id="bundle-link" hidden download>Download ZIP</a></div></section><section class="export-bar"><div><b id="status" role="status">Add a video to begin.</b><p id="detail">Your exports stay on this computer and appear in My clips.</p></div><button id="batch">Export video highlights</button><button class="primary" id="export">Export clip ↗</button><a id="download" class="download" hidden download="neoncut-clip.mp4">↓ Download MP4</a><a id="srt" hidden>↓ Subtitles SRT</a><a id="vtt" hidden>↓ WebVTT</a></section></section>
-<section id="library-view" hidden><section class="library-heading"><h2>Your clips, <em>ready to go.</em></h2><button id="refresh-library">Refresh library</button></section><p class="muted">Finished exports stay in the studio's data folder. Download an MP4 to keep or share it.</p><div id="library" class="library-grid"></div></section><footer class="sc4-footer"><span class="sc4-footer__mark" aria-hidden="true"></span><span>SecretClipping · Local creative studio</span><span class="sc4-footer__divider" aria-hidden="true"></span><span>Review the moment. Keep your own work in view.</span><span class="sc4-footer__status">LOCAL · PRIVATE · READY</span></footer></main><script src="/assets/app.js?v=20261126-facecam"></script>
+<section id="library-view" hidden><section class="library-heading"><h2>Your clips, <em>ready to go.</em></h2><button id="refresh-library">Refresh library</button></section><p class="muted">Finished exports stay in the validated Exports folder inside your SecretClipping storage location. Download an MP4 to keep or share it.</p><div id="library" class="library-grid"></div></section><section class="panel" id="storage-settings"><h2>Storage location</h2><p class="muted">Your videos, projects, exports, cache and logs stay in one folder on this computer. Choose any writable folder. Changes take effect after restarting SecretClipping.</p><label>Storage folder<input id="sc-storage-root" type="text" spellcheck="false" placeholder="Leave blank to use the existing folder"></label><div class="controls"><button class="primary" id="sc-storage-save">Use this folder</button><button id="sc-storage-open">Open current folder</button><button id="sc-storage-reset">Use default location</button></div><p id="sc-storage-status" class="muted">Checking storage…</p></section><footer class="sc4-footer"><span class="sc4-footer__mark" aria-hidden="true"></span><span>SecretClipping · Local creative studio</span><span class="sc4-footer__divider" aria-hidden="true"></span><span>Review the moment. Keep your own work in view.</span><span class="sc4-footer__status">LOCAL · PRIVATE · READY</span></footer></main><script src="/assets/app.js?v=20261126-facecam"></script>
 <script src="/assets/extras.js?v=20261126-facecam"></script><script src="/assets/transcripts.js?v=20261126-facecam"></script><script src="/assets/vision.js?v=20261126-facecam"></script><script src="/assets/report.js?v=20261126-facecam"></script>
 <script>
 /* Phase 5 — additive guided video-creation workflow.
@@ -364,6 +399,7 @@
       ['Resolution', selectedLabel('resolution') || '1080'],
       ['Frame rate', selectedLabel('fps') || 'Keep original'],
       ['Layout', activeLabel('#layouts .choice.active') || 'Face + gameplay'],
+      ['Facecam fill', selectedLabel('cam-fill') || 'Cover (sharp)'],
       ['Subtitles', caps && caps.checked ? 'Burned in' : 'Off'],
       ['Language', selectedLabel('language') || 'Auto (Hindi → Hinglish)'],
       ['Caption style', activeLabel('.caption-styles .caption-choice.active') || 'Pulse Motion'],
@@ -397,7 +433,7 @@
   updateReview();
 
   const watched = ['url', 'file', 'source-mode', 'srcq', 'count', 'minlen', 'length', 'mode',
-    'accurate', 'aspect', 'resolution', 'fps', 'captions', 'language', 'video', 'focus-brief', 'cam-auto'];
+    'accurate', 'aspect', 'resolution', 'fps', 'captions', 'language', 'video', 'focus-brief', 'cam-auto', 'cam-fill'];
   watched.forEach(id => {
     const el = byId(id);
     if (!el) return;
@@ -481,11 +517,28 @@
     error: '',
     clips: null,
     elapsed: null,
+    downloadStatus: '',
+    downloadBytes: null,
+    downloadTotal: null,
+    downloadSpeed: null,
+    downloadEta: null,
+    downloadAttempt: null,
+    stallDetected: false,
   };
 
   const asText = value => value == null ? '' : String(value);
   const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
   const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+  function formatBytes(value) {
+    const bytes = Number(value);
+    if (!Number.isFinite(bytes) || bytes < 0) return '';
+    if (bytes < 1024) return Math.round(bytes) + ' B';
+    const units = ['KiB', 'MiB', 'GiB', 'TiB'];
+    let number = bytes / 1024, index = 0;
+    while (number >= 1024 && index < units.length - 1) { number /= 1024; index++; }
+    return number.toFixed(number >= 10 ? 0 : 1) + ' ' + units[index];
+  }
   const squeeze = value => asText(value).replace(/\s+/g, ' ').trim();
 
   function formatSeconds(value) {
@@ -512,6 +565,13 @@
     state.error = '';
     state.clips = null;
     state.elapsed = null;
+    state.downloadStatus = '';
+    state.downloadBytes = null;
+    state.downloadTotal = null;
+    state.downloadSpeed = null;
+    state.downloadEta = null;
+    state.downloadAttempt = null;
+    state.stallDetected = false;
   }
 
   function reveal() {
@@ -554,6 +614,14 @@
   function renderMetrics() {
     if (!el.metrics) return;
     const parts = [];
+    if (state.downloadStatus) parts.push('Download ' + state.downloadStatus);
+    if (isFiniteNumber(state.downloadBytes)) {
+      parts.push(formatBytes(state.downloadBytes) + (isFiniteNumber(state.downloadTotal) && state.downloadTotal > 0 ? ' / ' + formatBytes(state.downloadTotal) : ' received'));
+    }
+    if (isFiniteNumber(state.downloadSpeed) && state.downloadSpeed > 0) parts.push(formatBytes(state.downloadSpeed) + '/s');
+    if (isFiniteNumber(state.downloadEta) && state.downloadEta > 0) parts.push(formatSeconds(state.downloadEta) + ' left');
+    if (isFiniteNumber(state.downloadAttempt) && state.downloadAttempt > 1) parts.push('Attempt ' + state.downloadAttempt);
+    if (state.stallDetected) parts.push('Stall detected');
     if (isFiniteNumber(state.candidateCount)) parts.push(state.candidateCount + ' candidates');
     if (state.chunk && isFiniteNumber(state.chunk.processed) && isFiniteNumber(state.chunk.planned)) {
       parts.push('Timeline chunks ' + state.chunk.processed + '/' + state.chunk.planned);
@@ -588,7 +656,13 @@
     panel.classList.toggle('is-error', !!error || state.status === 'error');
     panel.classList.toggle('is-done', done && !error);
 
-    if (el.state) el.state.textContent = error ? 'Backend error' : done ? 'Complete' : running ? 'Processing' : 'Idle';
+    const downloadState = running ? (state.downloadStatus === 'downloading' ? 'Downloading'
+      : state.downloadStatus === 'retrying' ? 'Retrying'
+      : state.downloadStatus === 'stalled' ? 'Stalled'
+      : state.downloadStatus === 'canceled' ? 'Cancelled'
+      : '') : '';
+    if (el.state) el.state.textContent = error ? 'Backend error' : state.status === 'canceled' ? 'Cancelled'
+      : downloadState || (done ? 'Complete' : running ? 'Processing' : 'Idle');
     if (el.current) {
       el.current.textContent = error || (done ? 'Backend confirmed completion.' : state.stage || 'Waiting for a real processing update.');
     }
@@ -692,6 +766,13 @@
     if (result.error) state.error = squeeze(result.error);
     if (Array.isArray(result.clips)) state.clips = result.clips.length;
     if (isFiniteNumber(result.elapsed_seconds)) state.elapsed = result.elapsed_seconds;
+    if (result.download_status) state.downloadStatus = asText(result.download_status);
+    if (isFiniteNumber(result.downloaded_bytes)) state.downloadBytes = result.downloaded_bytes;
+    if (isFiniteNumber(result.total_bytes)) state.downloadTotal = result.total_bytes;
+    if (isFiniteNumber(result.speed_bytes_per_second)) state.downloadSpeed = result.speed_bytes_per_second;
+    if (isFiniteNumber(result.eta_seconds)) state.downloadEta = result.eta_seconds;
+    if (isFiniteNumber(result.attempt)) state.downloadAttempt = result.attempt;
+    state.stallDetected = !!result.stall_detected;
     reveal();
     render();
   }
@@ -1637,5 +1718,79 @@
     }
   }
   init();
+})();
+</script>
+<script>
+/* Storage location settings. This panel is additive and works without the
+   guided-creation UI being present. */
+(() => {
+  'use strict';
+  const input = document.getElementById('sc-storage-root');
+  const status = document.getElementById('sc-storage-status');
+  const save = document.getElementById('sc-storage-save');
+  const open = document.getElementById('sc-storage-open');
+  const reset = document.getElementById('sc-storage-reset');
+  if (!input || !status || !save || !open || !reset) return;
+  let current = '';
+
+  const show = (message, bad) => {
+    status.textContent = message;
+    status.style.color = bad ? '#d9695f' : '';
+  };
+
+  const load = async () => {
+    const response = await fetch('/storage/config', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Could not read storage settings.');
+    const data = await response.json();
+    current = data.current_storage_root || '';
+    input.value = current;
+    const saved = data.has_saved_choice ? 'A saved choice is active.' : 'Using the default folder.';
+    const override = data.environment_override ? ' An environment override is active.' : '';
+    show('Current folder: ' + current + '. ' + saved + override, false);
+  };
+
+  save.addEventListener('click', async () => {
+    const chosen = input.value.trim();
+    if (!chosen) { show('Enter a folder path first.', true); return; }
+    show('Checking and saving that folder…', false);
+    try {
+      const response = await fetch('/storage/config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ storage_root: chosen })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Could not save that folder.');
+      input.value = data.storage_root;
+      show(data.message + ' Folder: ' + data.storage_root, false);
+    } catch (error) {
+      show(String(error.message || error), true);
+    }
+  });
+
+  reset.addEventListener('click', async () => {
+    show('Removing the saved choice…', false);
+    try {
+      const response = await fetch('/storage/config/reset', { method: 'POST' });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Could not reset storage.');
+      await load();
+      show(data.message, false);
+    } catch (error) {
+      show(String(error.message || error), true);
+    }
+  });
+
+  open.addEventListener('click', async () => {
+    try {
+      const response = await fetch('/storage/open/storage_root');
+      if (!response.ok) throw new Error('Could not open the storage folder.');
+      show('Opened the current storage folder.', false);
+    } catch (error) {
+      show(String(error.message || error), true);
+    }
+  });
+
+  load().catch(error => show(String(error.message || error), true));
 })();
 </script></body></html>

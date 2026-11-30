@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f0e8"><meta name="color-scheme" content="light">
+<meta name="legacy-compatibility" content="Legacy name: NeonClipping phone remote">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/phone-icon.svg">
-<title>NeonClipping · phone</title>
+<title>SecretClipping · phone</title>
 <style>
 :root{color-scheme:light;--bg:#f4f0e8;--paper:#fffdf8;--line:rgba(72,86,105,.18);--pink:#8d7ce0;--cyan:#3f97b8;--lime:#55a887;--white:#202b36;--muted:#667485;--rose:#bd6a92}
 *{box-sizing:border-box}
@@ -25,14 +26,14 @@ button:disabled{opacity:.45}.row{display:flex;gap:8px}.row>*{flex:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 @media (prefers-reduced-transparency:reduce){.card{background:var(--paper);backdrop-filter:none}}
 </style></head><body>
-<h1>Neon<b>Clipping</b> <span class="pill">phone remote</span></h1>
+<h1>Secret<b>Clipping</b> <span class="pill">phone remote</span></h1>
 <div class="sub">The PC does the work. This screen controls it and plays your clips.</div>
 
 <div id="login" class="card hide">
   <b>Enter the PIN shown on your PC</b>
   <label class="f">6-digit PIN</label><input id="pin" type="tel" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">
   <div style="margin-top:12px"><button class="main" id="pin-go">Connect</button></div><div class="err" id="pin-err"></div>
-  <p class="muted">On the PC: open NeonClipping, look at <b>Phone access</b> under Live clipping.</p>
+  <p class="muted">On the PC: open SecretClipping, look at <b>Phone access</b> under Live clipping.</p>
 </div>
 
 <div id="app" class="hide">

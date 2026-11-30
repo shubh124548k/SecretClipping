@@ -1,5 +1,5 @@
 const $=id=>document.getElementById(id),v=$('video'),c=$('source'),ctx=c.getContext('2d'),pc=$('preview').getContext('2d');
-let id=null,still=null,sourceW=0,sourceH=0,sourceDuration=0,mode='cam',layout='stack',style='pulse',drag=null,highlights=[],words=null,wordRange='',pendingImport=null,importToken=0,selectedTime=0;
+let id=null,still=null,sourceW=0,sourceH=0,sourceDuration=0,mode='cam',layout='stack',style='pulse',drag=null,highlights=[],words=null,wordRange='',pendingImport=null,importToken=0,selectedTime=0,currentImportJob=null,currentMakeJob=null;
 let rectEdited=false,rectAuto=false,camTrack=null,layoutClicked=false,layoutSpecs={},editingClip=null,layoutLoadSerial=0,savedRange=null,hookEdited=false;
 let rect={cam:{x:0,y:0,w:.25,h:.3},game:{x:.25,y:0,w:.75,h:1}};
 const CAPTION_ALIASES={gta:'pulse',bold:'depth',hormozi:'pulse',mrbeast:'depth',clean:'flow',karaoke:'flow'};
@@ -13,6 +13,41 @@ const CAPTION_LOOKS={
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const status=t=>$('status').textContent=t;
 async function request(path,body){const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw Error(data.detail||'Request failed');return data;}
+
+function formatBytes(value){const bytes=Number(value);if(!Number.isFinite(bytes)||bytes<0)return '';if(bytes<1024)return Math.round(bytes)+' B';const units=['KiB','MiB','GiB','TiB'];let number=bytes/1024,index=0;while(number>=1024&&index<units.length-1){number/=1024;index++;}return number.toFixed(number>=10?0:1)+' '+units[index];}
+function formatEta(value){const seconds=Number(value);if(!Number.isFinite(seconds)||seconds<0)return '';if(seconds<60)return Math.ceil(seconds)+'s';return Math.floor(seconds/60)+'m '+String(Math.floor(seconds%60)).padStart(2,'0')+'s';}
+function downloadLabel(s){
+ const ds=s.download_status||'';
+ if(s.status==='canceled'||ds==='canceled')return 'Cancelled — partial source preserved.';
+ if(ds==='stall_failed')return s.error||s.message||'Download stalled; recovery did not resume it.';
+ if(ds==='error'||s.status==='error')return s.error||s.message||'Download failed.';
+ if(ds==='stalled')return s.message||'No new download data yet.';
+ if(ds==='retrying')return 'Retrying source download'+(s.attempt?' (attempt '+s.attempt+')':'')+'.';
+ if(ds==='starting')return s.message||'Starting source download.';
+ if(ds==='merging')return s.message||'Merging source video.';
+ if(ds==='complete'||ds==='reused_cache')return s.message||'Source downloaded and validated.';
+ if(s.status==='done')return s.message||'Source ready.';
+ return s.message||s.stage||'Importing source.';
+}
+function downloadDetail(s){
+ if(s.status==='canceled'||s.download_status==='canceled')return 'Cancelled · no further download activity';
+ if(s.download_status==='downloading'){
+  const got=Number(s.downloaded_bytes||0),total=Number(s.total_bytes||0),speed=Number(s.speed_bytes_per_second||0),eta=Number(s.eta_seconds||0),parts=[];
+  if(got>0)parts.push(formatBytes(got)+(total>0?' / '+formatBytes(total):' received'));
+  if(speed>0)parts.push(formatBytes(speed)+'/s');
+  if(eta>0)parts.push('about '+formatEta(eta)+' left');
+  if(s.attempt>1)parts.push('attempt '+s.attempt);
+  return parts.join(' · ');
+ }
+ if(s.download_status==='stalled')return 'No new bytes for a while; waiting for limited recovery.';
+ if(s.download_status==='retrying')return 'Resuming from partial data where supported.';
+ if(s.download_status==='stall_failed')return 'Stall confirmed. Retry safely or upload the MP4.';
+ if(s.download_status==='complete'&&s.source_validation)return formatBytes(s.source_validation.bytes)+' validated';
+ return '';
+}
+function importText(s){const detail=downloadDetail(s);return detail?downloadLabel(s)+' · '+detail:downloadLabel(s);}
+function downloadPercent(s){const got=Number(s.downloaded_bytes||0),total=Number(s.total_bytes||0);if(s.download_status==='downloading'&&got>0&&total>0)return Math.max(2,Math.min(90,Math.round(got/total*90)));if(s.status==='done'||s.download_status==='complete'||s.download_status==='reused_cache')return 100;return Math.max(2,Math.min(95,Math.round((Number(s.progress)||.02)*300)));}
+async function cancelActiveDownload(){const job=currentMakeJob||currentImportJob;if(!job){status('No active download to cancel.');return;}try{await request('/cancel/'+job);status('Cancellation requested. The partial source is preserved.');}catch(e){status(e.message);}}
 function signature(){return [id,Number($('start').value),Number($('end').value),$('language').value].join(':');}
 function clearWords(){words=null;wordRange='';$('words').replaceChildren();}
 function setRange(start,end){$('start').value=start;$('end').value=end;clearWords();}
@@ -22,35 +57,46 @@ function showFrame(frame,meta,button){const image=new Image();image.onload=()=>{
 function addFrames(frames,meta){const current=$('frames').children.length;frames.slice(current).forEach((frame,index)=>{const button=document.createElement('button');button.className='frame-btn';const image=document.createElement('img');image.src=frame.url;image.alt='Source frame at '+frame.time+' seconds';const label=document.createElement('small');label.textContent=frame.time+'s';button.append(image,label);button.onclick=()=>showFrame(frame,meta,button);$('frames').append(button);if(current===0&&index===0&&!id){showFrame(frame,meta,button);if(Number($('end').value)>meta.duration)$('end').value=meta.duration;}});}
 $('link').onclick=async()=>{
  const url=$('url').value.trim();if(!url){status('Paste a video link first.');return;}
- const token=++importToken;id=null;still=null;clearWords();$('frames').replaceChildren();$('link').disabled=true;$('progress-wrap').hidden=false;$('progress').style.width='2%';$('link-status').textContent='Getting early source frames…';
- const operation=(async()=>{const {job}=await request('/link',{url,source_height:Number(($('srcq')||{}).value)||1080});let completed=false;
+ const token=++importToken;id=null;still=null;clearWords();$('frames').replaceChildren();$('link').disabled=true;$('progress-wrap').hidden=false;$('progress').style.width='2%';$('link-status').textContent='Getting early source frames…';$('cancel-import').hidden=true;
+ const operation=(async()=>{const {job}=await request('/link',{url,source_height:Number(($('srcq')||{}).value)||1080});if(token!==importToken)return;currentImportJob=job;$('cancel-import').hidden=false;let completed=false;
   for(;;){const s=await request('/status/'+job);if(token!==importToken)return;if(s.preview_frames)addFrames(s.preview_frames,s.preview_meta);
-   $('link-status').textContent=s.status==='done'?'Source ready. Your selected areas are preserved.':(s.message||s.stage||'Importing source');$('progress').style.width=(s.status==='done'?100:Math.min(95,(s.progress||.05)*300))+'%';
-   if(s.status==='error')throw Error(s.error);
+   $('link-status').textContent=importText(s);$('progress').style.width=downloadPercent(s)+'%';
+   if(s.status==='canceled')break;
+   if(s.status==='error')throw Error(s.error||s.message||'Import failed.');
 
    if(s.status==='done'&&!completed){completed=true;setSource(s,selectedTime);if(!Number($('end').value)||Number($('end').value)>s.duration)$('end').value=Math.min(30,s.duration);$('link-status').textContent='Source ready. Your selected areas are preserved.';status('Source ready. Find highlights or export your selected range.');}
    if(completed&&(s.preview_status!=='loading'||s.preview_frames?.length>=4))break;
    await sleep(700);
   }
  })();pendingImport=operation;
- try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;}}
+ try{await operation;}catch(e){$('link-status').textContent=e.message;status(e.message);}finally{if(token===importToken){pendingImport=null;$('link').disabled=false;currentImportJob=null;$('cancel-import').hidden=true;}}
  if(token===importToken&&id&&$('auto-analyze').checked&&!$('analyze').disabled)await $('analyze').onclick();
 };
 $('file').onchange=async()=>{try{if(!$('file').files[0])return;++importToken;pendingImport=null;id=null;still=null;$('link').disabled=false;$('frames').replaceChildren();status('Uploading source…');const form=new FormData();form.append('file',$('file').files[0]);const response=await fetch('/upload',{method:'POST',body:form});const j=await response.json();if(!response.ok)throw Error(j.detail);$('url').value='';setSource(j);setRange(0,Math.min(30,j.duration));$('link-status').textContent='File ready';status('Draw the facecam and gameplay areas.');}catch(e){status(e.message);}};
 function showHighlights(jobs){highlights=jobs.flatMap(job=>(job.clips||[]).map(clip=>({...clip,job:job.job||job.id,video:job.title})));highlights=highlights.filter(h=>Number.isFinite(h.start)&&Number.isFinite(h.end));const select=$('recent');select.replaceChildren();if(!highlights.length){const option=document.createElement('option');option.textContent='No highlights yet — add a video and Find highlights';select.append(option);}highlights.forEach((h,index)=>{const option=document.createElement('option');option.value=index;option.textContent=h.start.toFixed(1)+'–'+h.end.toFixed(1)+'s · '+h.title+(h.score!==undefined?' · activity '+h.score:'');select.append(option);});}
 async function openHighlight(){const h=highlights[Number($('recent').value)];if(!h)return;const j=await request('/highlight-source',{job:h.job});setSource(j,h.start);setRange(h.start,h.end);status('Moment loaded. Review the source and selected areas.');}
 $('import').onclick=()=>openHighlight().catch(e=>status(e.message));
-$('analyze').onclick=async()=>{const button=$('analyze');button.disabled=true;try{if(!id&&!pendingImport&&$('url').value.trim()){await $('link').onclick();}await requireSource();status('Finding activity highlights locally…');const {job}=await request('/analyze',{id,url:undefined,source_height:Number(($('srcq')||{}).value)||1080,count:Number($('count').value),length:Number($('length').value),min_len:Number($('minlen').value),mode:$('mode').value,moment_profile:$('moment-profile')?.value||'best_viral_moments'});for(;;){const s=await request('/analysis/'+job);status((s.stage||s.status)+' · '+Math.round((s.progress||0)*100)+'%');if(s.status==='error')throw Error(s.error);if(s.status==='done'){showHighlights([s]);await openHighlight();status('Highlights ready. Choose a moment, review it and export.');break;}await sleep(900);}}catch(e){status(e.message);}finally{button.disabled=false;}};
+$('analyze').onclick=async()=>{const button=$('analyze');button.disabled=true;try{if(!id&&!pendingImport&&$('url').value.trim()){await $('link').onclick();}await requireSource();status('Finding activity highlights locally…');const {job}=await request('/analyze',{id,url:undefined,source_height:Number(($('srcq')||{}).value)||1080,count:Number($('count').value),length:Number($('length').value),min_len:Number($('minlen').value),mode:$('mode').value,moment_profile:$('moment-profile')?.value||'best_viral_moments'});for(;;){const s=await request('/analysis/'+job);status((s.download_status?importText(s):(s.stage||s.status))+' · '+Math.round((s.progress||0)*100)+'%');if(s.status==='canceled'){status('Cancelled — partial source preserved.');break;}if(s.status==='error')throw Error(s.error||s.message||'Analysis failed.');if(s.status==='done'){showHighlights([s]);await openHighlight();status('Highlights ready. Choose a moment, review it and export.');break;}await sleep(900);}}catch(e){status(e.message);}finally{button.disabled=false;}};
 ['cam','game'].forEach(k=>$(k).onclick=()=>{mode=k;['cam','game'].forEach(x=>$(x).classList.toggle('active',x===k));});
 function point(e){const b=c.getBoundingClientRect(),scale=Math.min(b.width/c.width,b.height/c.height),w=c.width*scale,h=c.height*scale,left=b.left+(b.width-w)/2,top=b.top+(b.height-h)/2;return{x:Math.max(0,Math.min(1,(e.clientX-left)/w)),y:Math.max(0,Math.min(1,(e.clientY-top)/h))};}
 c.onpointerdown=e=>{if(!still&&v.readyState<2)return;drag=point(e);c.setPointerCapture(e.pointerId);};c.onpointermove=e=>{if(!drag)return;rectEdited=true;rectAuto=false;camTrack=null;const p=point(e);rect[mode]={x:Math.min(p.x,drag.x),y:Math.min(p.y,drag.y),w:Math.max(.01,Math.abs(p.x-drag.x)),h:Math.max(.01,Math.abs(p.y-drag.y))};};c.onpointerup=()=>drag=null;c.onpointercancel=()=>drag=null;
-$('save').onclick=()=>{localStorage.setItem('ajay-crop',JSON.stringify({rect,top:$('top').value,layout}));status('Layout saved in this browser.');};$('load').onclick=()=>{try{const j=JSON.parse(localStorage.getItem('ajay-crop')||'null');if(j){rect=j.rect;rectEdited=true;rectAuto=false;camTrack=null;$('top').value=j.top;setLayout(j.layout||'stack');status('Saved layout loaded.');}else status('No saved layout yet.');}catch(e){status('Saved layout could not be read.');}};
+$('save').onclick=()=>{localStorage.setItem('ajay-crop',JSON.stringify({rect,top:$('top').value,layout,cam_fill:camFillWanted()}));status('Layout saved in this browser.');};$('load').onclick=()=>{try{const j=JSON.parse(localStorage.getItem('ajay-crop')||'null');if(j){rect=j.rect;rectEdited=true;rectAuto=false;camTrack=null;$('top').value=j.top;if($('cam-fill'))$('cam-fill').value=j.cam_fill==='blur'?'blur':'cover';setLayout(j.layout||'stack');status('Saved layout loaded.');}else status('No saved layout yet.');}catch(e){status('Saved layout could not be read.');}};
 function setLayout(value){layout=value;if($('edit-top'))$('edit-top').value=$('top').value;document.querySelectorAll('[data-layout]').forEach(b=>b.classList.toggle('active',b.dataset.layout===layout));$('height-control').hidden=layout==='blur';}
 document.querySelectorAll('[data-layout]').forEach(b=>b.onclick=()=>{layoutClicked=true;setLayout(b.dataset.layout);});document.querySelectorAll('[data-style]').forEach(b=>b.onclick=()=>{style=b.dataset.style;document.querySelectorAll('[data-style]').forEach(x=>x.classList.toggle('active',x===b));});
 v.onplay=()=>still=null;v.ontimeupdate=()=>{const end=Number($('end').value);if(end>Number($('start').value)&&v.currentTime>end&&end<v.duration)v.pause();};
 ['start','end','language'].forEach(key=>$(key).addEventListener('change',()=>{clearWords();if(key==='start'&&id)v.currentTime=Math.max(0,Math.min(v.duration||Infinity,Number($('start').value)));}));
 $('hook').addEventListener('input',()=>{hookEdited=true;});
 function cover(source,r,x,y,w,h){const sw=r.w*sourceW,sh=r.h*sourceH,ratio=Math.max(w/sw,h/sh),cw=w/ratio,ch=h/ratio;pc.drawImage(source,r.x*sourceW+(sw-cw)/2,r.y*sourceH+(sh-ch)/2,cw,ch,x,y,w,h);}
+// Match layouts.render_graph: default cover crop fills the whole cam slot; blur is an explicit opt-in.
+function camFill(source,r,x,y,w,h){
+ const sw=r.w*sourceW,sh=r.h*sourceH,sx=r.x*sourceW,sy=r.y*sourceH;
+ if(sw<=0||sh<=0||w<=0||h<=0)return;
+ if(camFillWanted()!=='blur'){cover(source,r,x,y,w,h);return;}
+ const bg=Math.max(w/sw,h/sh),bw=w/bg,bh=h/bg;
+ pc.save();pc.filter='blur(12px)';pc.drawImage(source,sx+(sw-bw)/2,sy+(sh-bh)/2,bw,bh,x,y,w,h);pc.restore();
+ const fg=Math.min(w/sw,h/sh),fw=sw*fg,fh=sh*fg;
+ pc.drawImage(source,sx,sy,sw,sh,x+(w-fw)/2,y+(h-fh)/2,fw,fh);
+}
 function captionPreview(){
   if(!$('captions').checked)return;
   let line='YOUR NEXT BIG MOMENT',activeIndex=-1;
@@ -82,7 +128,9 @@ function renderWords(){const editor=$('words');editor.replaceChildren();const ti
 async function generateSubtitles(){await requireSource();status('Starting local subtitles…');const range=signature();const {job}=await request('/transcribe',{id,start:Number($('start').value),end:Number($('end').value),language:$('language').value});for(;;){const s=await request('/status/'+job);status(s.message||s.status);if(s.status==='error')throw Error(s.error);if(s.status==='done'){if(signature()!==range)throw Error('Selected range changed. Generate subtitles for the current range.');words=s.words;wordRange=range;renderWords();const text=words.map(w=>w.text).join(' ');if(!$('clip-title').value)$('clip-title').value=text.split(/\s+/).slice(0,9).join(' ');if(!$('post-caption').value)$('post-caption').value=text.slice(0,220)+(text.length>220?'…':'')+'\n\n#Gaming #Clips';status(words.length?'Subtitles ready. Edit any word before exporting.':'No speech detected in this range.');return;}await sleep(1100);}}
 $('transcribe').onclick=async()=>{$('transcribe').disabled=true;try{await generateSubtitles();}catch(e){status(e.message);}finally{$('transcribe').disabled=false;}};
 function camAutoWanted(){const box=$('cam-auto');return box?!!box.checked:!rectEdited||rectAuto;}
-function exportSettings(source,start,end){const b={id:source,...rect,layout,aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),top:Number($('top').value)/100,start,end,captions:$('captions').checked,caption_style:style,caption_y:Number($('caption-y').value),language:$('language').value,hook:$('hook').value,hook_enabled:!!$('hook').value.trim()&&(hookEdited||!editingClip),title:$('clip-title').value,post_caption:$('post-caption').value,cam_track:camTrack,cam_auto:camAutoWanted(),cam_manual:!camAutoWanted()};if(source===id&&start===Number($('start').value)&&end===Number($('end').value)){const edited=collectWords();if(edited!==null)b.words=edited;}return b;}
+// Facecam fill is independent of the layout: 'cover' is the export default, 'blur' is the legacy opt-in side fill.
+function camFillWanted(){const box=$('cam-fill');const value=box?box.value:'cover';return value==='blur'?'blur':'cover';}
+function exportSettings(source,start,end){const b={id:source,...rect,layout,cam_fill:camFillWanted(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),top:Number($('top').value)/100,start,end,captions:$('captions').checked,caption_style:style,caption_y:Number($('caption-y').value),language:$('language').value,hook:$('hook').value,hook_enabled:!!$('hook').value.trim()&&(hookEdited||!editingClip),title:$('clip-title').value,post_caption:$('post-caption').value,cam_track:camTrack,cam_auto:camAutoWanted(),cam_manual:!camAutoWanted()};if(source===id&&start===Number($('start').value)&&end===Number($('end').value)){const edited=collectWords();if(edited!==null)b.words=edited;}return b;}
 async function runExport(body,prefix=''){const {job}=await request('/export',body);for(;;){const s=await request('/status/'+job);status(prefix+(s.message||'Rendering…'));if(s.status==='error')throw Error(s.error);if(s.status==='done')return s;await sleep(1000);}}
 function showDownload(s){$('vtt').hidden=!s.srt;if(s.srt)$('vtt').href='/text/'+s.file+'/vtt';$('download').href='/media/'+s.file;$('download').hidden=false;$('srt').hidden=!s.srt;if(s.srt)$('srt').href=s.srt;}
 $('export').onclick=async()=>{const button=$('export');button.disabled=true;$('download').hidden=true;$('srt').hidden=true;try{await requireSource();const s=await runExport(exportSettings(id,Number($('start').value),Number($('end').value)));showDownload(s);status('Ready · '+s.meta.w+' × '+s.meta.h+' · '+s.encoder+' · '+s.caption_words+' caption words');await refreshLibrary();}catch(e){status(e.message);}finally{button.disabled=false;}};
@@ -97,17 +145,18 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{document.quer
 request('/highlights').then(showHighlights).catch(e=>status(e.message));refreshLibrary().catch(e=>status(e.message));
 
 $('make').onclick=async()=>{const url=$('url').value.trim();if(!url&&!id){status('Paste a video link or upload a file first.');return;}
- const b=$('make');b.disabled=true;$('make-results').hidden=false;$('make-results').querySelector('.star-ask')?.remove();$('make-grid').replaceChildren();$('make-progress').style.width='2%';
- try{const {job}=await request('/make',{...(url?{url}:{id}),count:Number($('count').value),mode:$('mode').value,source_height:Number(($('srcq')||{}).value)||1080,accurate:$('accurate').value,min_len:Number($('minlen').value),max_len:Number($('length').value),layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,cam_auto:camAutoWanted(),cam_manual:!camAutoWanted(),top:Number($('top').value)/100,caption_style:style,language:$('language').value==='auto'?'':$('language').value});
+ const b=$('make');b.disabled=true;$('make-results').hidden=false;$('make-results').querySelector('.star-ask')?.remove();$('make-grid').replaceChildren();$('make-progress').style.width='2%';$('cancel-make').hidden=true;
+ try{const {job}=await request('/make',{...(url?{url}:{id}),count:Number($('count').value),mode:$('mode').value,source_height:Number(($('srcq')||{}).value)||1080,accurate:$('accurate').value,min_len:Number($('minlen').value),max_len:Number($('length').value),layout:makeLayout(),cam_fill:camFillWanted(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,cam_auto:camAutoWanted(),cam_manual:!camAutoWanted(),top:Number($('top').value)/100,caption_style:style,language:$('language').value==='auto'?'':$('language').value});currentMakeJob=job;if(url)$('cancel-make').hidden=false;
   const shown=new Set();
-  for(;;){const s=await request('/make/'+job);$('make-status').textContent=(s.stage||s.status)+' · '+Math.round((s.progress||0)*100)+'%';$('make-progress').style.width=Math.max(2,(s.progress||0)*100)+'%';
+  for(;;){const s=await request('/make/'+job);$('make-status').textContent=(s.download_status?importText(s):(s.stage||s.status))+' · '+Math.round((s.progress||0)*100)+'%';$('make-progress').style.width=Math.max(2,(s.progress||0)*100)+'%';
    (s.clips||[]).forEach(c=>{if(shown.has(c.file))return;shown.add(c.file);const d=document.createElement('div');d.className='mk';d.dataset.file=c.file;
     if(c.error){d.textContent='Failed: '+c.error.slice(0,120);}else{const vid=document.createElement('video');vid.src='/media/'+c.file;vid.controls=true;vid.preload='metadata';const t=document.createElement('b');t.textContent=c.title;const m=document.createElement('small');m.textContent=Math.round(c.start)+'–'+Math.round(c.end)+'s · score '+c.score+(c.hook?' · "'+c.hook+'"':'');const a=document.createElement('a');a.href='/media/'+c.file;a.download='secretclipping-'+c.file+'.mp4';a.textContent='Download MP4';const rs=document.createElement('small');rs.textContent=c.reason||'';const vb=document.createElement('div');vb.className='viral';const ax=c.axes||{};const fmt=v=>v==null?'–':v;vb.title='Viral score is a heuristic: loudness, shouting, what is said, on-screen action and a local AI read. Your star ratings tune it.';vb.innerHTML='<b>🔥 Viral '+(c.viral??'–')+'</b><span>Energy '+fmt(ax.energy)+'</span><span>Action '+fmt(ax.action)+'</span><span>Words '+fmt(ax.words)+'</span><span>AI '+fmt(ax.ai)+'</span>';const stars=document.createElement('div');stars.className='stars';stars.title='Rate this clip: it teaches SecretClipping what a good clip is';
     for(let n=1;n<=5;n++){const sb=document.createElement('button');sb.textContent='★';sb.setAttribute('aria-label','Rate '+n+' star'+(n===1?'':'s'));sb.onclick=async()=>{try{const r=await request('/feedback',{file:c.file,rating:n});[...stars.children].forEach((x,i)=>x.classList.toggle('on',i<n));fb.textContent=ratingMessage(r);}catch(e){fb.textContent=e.message;}};stars.append(sb);}
     const fb=document.createElement('small');fb.className='fb';fb.textContent='Rate this clip ↑';const edit=document.createElement('button');edit.textContent='Edit clip';edit.onclick=()=>openSavedClip(d.dataset.file).catch(e=>status(e.message));d.append(vid,t,vb,m,rs,a,edit,stars,fb);}
     appendVisualReview(d,c.visual_review);$('make-grid').append(d);});
-   if(s.status==='error')throw Error(s.error);if(s.status==='done'){if(!(s.clips||[]).length){$('make-status').textContent=s.stage||'No moments matched. Broaden your filters and try again.';break;}$('make-status').textContent='Done · '+(s.clips||[]).length+' clips in '+s.elapsed_seconds+'s · also in My clips ('+(s.engine||'')+')';break;}
-   await sleep(1000);}}catch(e){$('make-status').textContent=e.message;}finally{b.disabled=false;}};
+   if(s.status==='canceled'){$('make-status').textContent='Cancelled — partial source preserved.';break;}
+   if(s.status==='error')throw Error(s.error||s.message||'Import failed.');if(s.status==='done'){if(!(s.clips||[]).length){$('make-status').textContent=s.stage||'No moments matched. Broaden your filters and try again.';break;}$('make-status').textContent='Done · '+(s.clips||[]).length+' clips in '+s.elapsed_seconds+'s · also in My clips ('+(s.engine||'')+')';break;}
+   await sleep(1000);}}catch(e){$('make-status').textContent=e.message;}finally{b.disabled=false;currentMakeJob=null;$('cancel-make').hidden=true;}};
 
 const PRESETS={tl:{cam:{x:0,y:0,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},tr:{cam:{x:.76,y:0,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},
  bl:{cam:{x:0,y:.68,w:.24,h:.32},game:{x:.24,y:0,w:.76,h:1}},br:{cam:{x:.76,y:.68,w:.24,h:.32},game:{x:0,y:0,w:.76,h:1}},bc:{cam:{x:.37,y:.68,w:.26,h:.32},game:{x:0,y:0,w:1,h:.68}}};
@@ -137,7 +186,7 @@ async function loadNativeLayouts(){
 function drawNativeLayout(source){
  const spec=layoutSpecs[layout];if(!spec)return;const pw=pc.canvas.width,ph=pc.canvas.height,sx=pw/spec.width,sy=ph/spec.height;
  if(spec.mode==='blur'){pc.save();pc.filter='blur(16px)';cover(source,{x:0,y:0,w:1,h:1},-15,-15,pw+30,ph+30);pc.restore();const ratio=Math.min(pw/sourceW,ph/sourceH),w=sourceW*ratio,h=sourceH*ratio;pc.drawImage(source,0,0,sourceW,sourceH,(pw-w)/2,(ph-h)/2,w,h);}
- else{pc.fillStyle='#000';pc.fillRect(0,0,pw,ph);for(const layer of spec.layers){pc.save();if(layer.circle){pc.beginPath();pc.arc((layer.x+layer.w/2)*sx,(layer.y+layer.h/2)*sy,Math.min(layer.w*sx,layer.h*sy)/2,0,Math.PI*2);pc.clip();}pc.filter=layer.source==='cam'?camFilter():'none';cover(source,layer.source==='full'?{x:0,y:0,w:1,h:1}:rect[layer.source],layer.x*sx,layer.y*sy,layer.w*sx,layer.h*sy);pc.filter='none';pc.restore();}}
+ else{pc.fillStyle='#000';pc.fillRect(0,0,pw,ph);for(const layer of spec.layers){pc.save();if(layer.circle){pc.beginPath();pc.arc((layer.x+layer.w/2)*sx,(layer.y+layer.h/2)*sy,Math.min(layer.w*sx,layer.h*sy)/2,0,Math.PI*2);pc.clip();}pc.filter=layer.source==='cam'?camFilter():'none';if(layer.source==='cam')camFill(source,rect.cam,layer.x*sx,layer.y*sy,layer.w*sx,layer.h*sy);else cover(source,layer.source==='full'?{x:0,y:0,w:1,h:1}:rect[layer.source],layer.x*sx,layer.y*sy,layer.w*sx,layer.h*sy);pc.filter='none';pc.restore();}}
  if($('safe-zones')?.checked){pc.save();pc.fillStyle='#ff4ba52b';pc.fillRect(0,0,pw,ph*.05);pc.fillRect(0,ph*.875,pw,ph*.125);pc.fillRect(pw*.87,ph*.26,pw*.13,ph*.615);pc.restore();}
 }
 $('top').addEventListener('input',()=>loadNativeLayouts().catch(e=>status(e.message)));
@@ -148,7 +197,7 @@ async function openSavedClip(file){
  if(saved.file&&saved.file!==file){swapEditedCards([{previous:file,file:saved.file}]);file=saved.file;}
  document.querySelector('[data-view=editor]').click();
  setSource(saved.source,Number(s.start));setRange(s.start,s.end);savedRange={start:Number(s.start),end:Number(s.end)};rect={cam:{...s.cam},game:{...s.game}};rectEdited=true;rectAuto=false;camTrack=s.cam_track||null;layoutClicked=true;
- $('aspect').value=s.aspect||'vertical';$('resolution').value=s.resolution||1080;$('fps').value=s.fps||0;$('top').value=Math.round((s.top||.32)*100);$('edit-top').value=$('top').value;await loadNativeLayouts();setLayout(s.layout||'stack');
+ $('aspect').value=s.aspect||'vertical';$('resolution').value=s.resolution||1080;$('fps').value=s.fps||0;$('top').value=Math.round((s.top||.32)*100);$('edit-top').value=$('top').value;if($('cam-fill'))$('cam-fill').value=s.cam_fill==='blur'?'blur':'cover';await loadNativeLayouts();setLayout(s.layout||'stack');
  style=CAPTION_ALIASES[s.caption_style]||s.caption_style||'pulse';document.querySelectorAll('[data-style]').forEach(b=>b.classList.toggle('active',b.dataset.style===style));
  $('language').value=s.language||'';$('captions').checked=s.captions!==false;$('caption-y').value=s.caption_y||1450;
  $('hook').value=s.hook||'';hookEdited=false;$('clip-title').value=s.title||'';$('post-caption').value=s.post_caption||'';
@@ -164,7 +213,7 @@ function swapEditedCards(edited){
 async function applySavedEdit(scope){
  if(!editingClip)throw Error('Open Edit clip from My clips first.');
  const settings=exportSettings(id,Number($('start').value),Number($('end').value));
- const changes={};for(const k of ['layout','aspect','resolution','fps','top','cam','game','cam_track','caption_style','caption_y','captions','hook','hook_enabled','title','post_caption'])changes[k]=settings[k];
+ const changes={};for(const k of ['layout','cam_fill','aspect','resolution','fps','top','cam','game','cam_track','caption_style','caption_y','captions','hook','hook_enabled','title','post_caption'])changes[k]=settings[k];
  const body={file:editingClip,scope,changes};const edited=collectWords();if(edited!==null)body.words=edited;
  const tStart=Number($('start').value),tEnd=Number($('end').value);
  if(savedRange&&(Math.abs(tStart-savedRange.start)>.01||Math.abs(tEnd-savedRange.end)>.01)){
@@ -205,7 +254,7 @@ async function livePoll(){if(!liveId)return;try{const s=await request('/live/'+l
  if(['stopped','ended','error'].includes(s.status)){clearInterval(liveTimer);liveTimer=null;$('live-start').disabled=false;}}catch(e){$('live-stats').textContent=e.message;clearInterval(liveTimer);$('live-start').disabled=false;}}
 $('live-start').onclick=async()=>{const url=$('live-url').value.trim();if(!url){$('live-stats').textContent='Paste a Twitch or YouTube Live link first.';$('live-box').hidden=false;return;}
  $('live-start').disabled=true;$('live-box').hidden=false;$('live-grid').replaceChildren();liveShown.clear();$('live-stats').textContent='Starting the recorder…';
- try{const r=await request('/live/start',{url,layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value});liveId=r.live;liveTimer=setInterval(livePoll,2000);livePoll();}
+ try{const r=await request('/live/start',{url,layout:makeLayout(),cam_fill:camFillWanted(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value});liveId=r.live;liveTimer=setInterval(livePoll,2000);livePoll();}
  catch(e){$('live-stats').textContent='⚠ '+e.message;$('live-start').disabled=false;if(/already running/.test(e.message)){try{const r=await request('/live-active');if(r.live){liveId=r.live;$('live-start').disabled=true;liveTimer=setInterval(livePoll,2000);livePoll();}}catch(_){}}}};
 $('live-now').onclick=async()=>{if(!liveId)return;try{await request('/live/'+liveId+'/clip-now',{});$('live-stats').textContent='Cutting the last 30 s…';}catch(e){$('live-stats').textContent='⚠ '+e.message;}};
 $('live-stop').onclick=async()=>{if(!liveId)return;try{await request('/live/'+liveId+'/stop',{});}catch(e){}livePoll();};
@@ -214,7 +263,7 @@ $('live-stop').onclick=async()=>{if(!liveId)return;try{await request('/live/'+li
 (async()=>{try{const r=await request('/live-active');if(r.live){liveId=r.live;$('live-box').hidden=false;$('live-start').disabled=true;liveTimer=setInterval(livePoll,2000);livePoll();}}catch(e){}})();
 
 // ---- Creators: a list of streamers that SecretClipping watches and clips automatically when they go live.
-const creatorOpts=()=>({layout:makeLayout(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value});
+const creatorOpts=()=>({layout:makeLayout(),cam_fill:camFillWanted(),aspect:$('aspect').value,resolution:Number($('resolution').value),fps:Number($('fps').value),cam:rect.cam,game:rect.game,top:Number($('top').value)/100,caption_style:style,language:$('language').value});
 let creatorSig='';const creatorFeedOpen=new Set();
 function attachLive(id){if(liveId===id)return;liveId=id;liveShown.clear();$('live-grid').replaceChildren();$('live-box').hidden=false;$('live-start').disabled=true;clearInterval(liveTimer);liveTimer=setInterval(livePoll,2000);livePoll();}
 function agoText(t){if(!t)return 'never';const m=Math.round((Date.now()/1000-t)/60);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago';}
@@ -279,28 +328,74 @@ for(const key of ['aspect','resolution'])$(key).addEventListener('change',()=>lo
 $('timing-editor').onchange=renderWords;
 $('shift-captions').onclick=()=>{try{const current=collectWords();if(!current?.length)throw Error('Generate or import subtitles first.');const offset=Number($('caption-shift').value);if(!Number.isFinite(offset))throw Error('Choose a valid shift.');const shifted=current.map(w=>({...w,start:w.start+offset,end:w.end+offset}));const duration=Number($('end').value)-Number($('start').value);if(shifted.some(w=>w.start<0||w.end>duration+.1))throw Error('That shift places words outside the clip. Choose a smaller shift.');words=shifted;renderWords();status('Subtitle times shifted by '+offset+' seconds. Apply or export to update the video.');}catch(e){status(e.message);}};
 
-fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FFmpeg is not installed on this computer, so clips cannot be made. Re-run NeonClipping-Setup.bat (it installs FFmpeg), or install it with: winget install Gyan.FFmpeg';status(m);const n=document.getElementById("link-status");if(n)n.textContent=m;}}).catch(()=>{});
+fetch('/healthz').then(r=>r.json()).then(h=>{if(h&&h.ffmpeg===false){const m='FFmpeg is not installed on this computer, so clips cannot be made. Re-run the local setup helper (it installs FFmpeg), or install it with: winget install Gyan.FFmpeg';status(m);const n=document.getElementById("link-status");if(n)n.textContent=m;}}).catch(()=>{});
 
-// In-app update: checks GitHub once, offers one click, and can update by itself when nothing is running.
+// Replace the existing in-app update block in app.js.
+// Uses the existing request() and $() helpers; no new dependencies.
+// Progress and cancellation are shown while the package is downloaded.
+// Automatic install is opt-in: a previous explicit choice is required.
 (async()=>{
  const bar=$('update-bar');if(!bar)return;
  let timer=null;
- const waitBack=async()=>{for(let i=0;i<120;i++){await new Promise(r=>setTimeout(r,2500));try{const h=await fetch('/healthz');if(h.ok){location.reload();return;}}catch(e){}}$('update-text').textContent='The app did not come back. Start SecretClipping again from the desktop shortcut.';};
- const run=async()=>{clearInterval(timer);$('update-now').disabled=true;$('update-cancel').hidden=true;$('update-text').textContent='Updating... keep this window open. The page reloads by itself.';
-  try{await request('/update/apply',{});}catch(e){$('update-text').textContent=e.message;$('update-now').disabled=false;return;}
-  for(let i=0;i<400;i++){await new Promise(r=>setTimeout(r,1500));try{const s=await (await fetch('/update/status')).json();if(s.error){$('update-text').textContent='Update failed: '+s.error;$('update-now').disabled=false;return;}if(s.stage)$('update-text').textContent=s.stage;}catch(e){break;}}
-  waitBack();};
+ const text=(value)=>{const el=$('update-text');if(el)el.textContent=value;};
+ const progress=(s)=>{
+  const row=$('update-progress');if(!row)return;
+  const active=!!s.running&&['downloading','verifying','staging','cancelling'].includes(s.phase);
+  row.hidden=!active;
+  const pct=Math.max(0,Math.min(100,Number(s.progress)||0));
+  const fill=$('update-progress-fill');if(fill)fill.style.setProperty('--update-progress',pct+'%');
+  const label=$('update-progress-label');if(label)label.textContent=active?((s.stage||'Preparing update...')+' - '+pct+'%'):'';
+  const cancel=$('update-cancel');
+  if(cancel){cancel.hidden=!active||!s.cancelable;cancel.textContent='Cancel download';}
+ };
+ const cancelDownload=async()=>{
+  try{await request('/update/cancel',{});text('Cancelling the update...');}
+  catch(e){text(e.message||'The download could not be cancelled.');}
+ };
+ const waitBack=async()=>{
+  text('Restarting SecretClipping. Keep this window open; the page reloads by itself.');
+  for(let i=0;i<120;i++){
+   await new Promise(r=>setTimeout(r,2500));
+   try{const h=await fetch('/healthz');if(h.ok){location.reload();return;}}catch(e){}
+  }
+  text('The app did not come back. Start SecretClipping again from the desktop shortcut.');
+ };
+ const run=async()=>{
+  clearInterval(timer);
+  const now=$('update-now');if(now)now.disabled=true;
+  const cancel=$('update-cancel');if(cancel)cancel.hidden=true;
+  text('Downloading the update... keep this window open.');
+  try{await request('/update/apply',{});}catch(e){text(e.message||'The update could not start.');if(now)now.disabled=false;return;}
+  for(let i=0;i<600;i++){
+   await new Promise(r=>setTimeout(r,700));
+   try{
+    const s=await (await fetch('/update/status')).json();
+    progress(s);
+    if(s.error){text('Update failed: '+s.error);if(now)now.disabled=false;return;}
+    if(s.stage)text(s.stage);
+    const btn=$('update-cancel');if(btn)btn.onclick=cancelDownload;
+    if(s.done||s.phase==='waiting_for_restart'||s.phase==='health_check'){waitBack();return;}
+    if(s.phase==='cancelled'||s.phase==='failed'){if(now)now.disabled=false;return;}
+   }catch(e){break;}
+  }
+  waitBack();
+ };
  try{
   const s=await request('/update/status');
-  if(!s.available)return;
+  if(!s.available){progress(s);return;}
   bar.hidden=false;
-  $('update-text').innerHTML='<b>A new version of SecretClipping is ready.</b> It has the latest fixes and features.';
-  $('update-now').onclick=run;
-  $('update-auto').checked=localStorage.getItem('nc_auto_update')!=='0';
-  $('update-auto').onchange=()=>localStorage.setItem('nc_auto_update',$('update-auto').checked?'1':'0');
-  if($('update-auto').checked&&!s.busy){let n=8;$('update-cancel').hidden=false;
-   $('update-cancel').onclick=()=>{clearInterval(timer);$('update-cancel').hidden=true;$('update-auto').checked=false;localStorage.setItem('nc_auto_update','0');$('update-text').innerHTML='<b>A new version of SecretClipping is ready.</b> Press Update now when you are ready.';};
-   timer=setInterval(()=>{n--;$('update-text').innerHTML='<b>Updating SecretClipping in '+n+' s</b> (new fixes and features).';if(n<=0)run();},1000);}
+  text('A new version of SecretClipping is ready. It has the latest fixes and features.'+(s.notes&&s.notes.length?' '+s.notes.join(' '):''));
+  const now=$('update-now');if(now)now.onclick=run;
+  const auto=$('update-auto');if(auto){
+   auto.checked=localStorage.getItem('nc_auto_update')==='1';
+   auto.onchange=()=>localStorage.setItem('nc_auto_update',auto.checked?'1':'0');
+  }
+  if(auto&&auto.checked&&!s.busy){
+   let n=8;const cancel=$('update-cancel');if(cancel)cancel.hidden=false;
+   const stopAuto=()=>{clearInterval(timer);if(cancel)cancel.hidden=true;if(auto){auto.checked=false;localStorage.setItem('nc_auto_update','0');}text('A new version of SecretClipping is ready. Press Update now when you are ready.');};
+   if(cancel)cancel.onclick=stopAuto;
+   timer=setInterval(()=>{n--;text('Updating SecretClipping in '+n+' s (new fixes and features).');if(n<=0)run();},1000);
+  }
  }catch(e){}
 })();
 
@@ -352,3 +447,21 @@ const camReset=document.getElementById('cam-reset');if(camReset)camReset.onclick
   });
   window.addEventListener('hashchange', () => paintView(!hashWorkspace(), false));
 })();
+
+$('cancel-import')?.addEventListener('click',()=>cancelActiveDownload().catch(e=>status(e.message)));
+$('cancel-make')?.addEventListener('click',()=>cancelActiveDownload().catch(e=>status(e.message)));
+
+const STORAGE_LABELS={original_videos:'Original downloaded / uploaded videos',processing:'Active processing and safe partials',projects:'Projects and saved work',exports:'Finished exports',my_clips:'My clips in the library',data:'Metadata and saved job state',cache:'Cache (safe to clear)',logs:'Logs',settings:'Local settings'};
+async function refreshStorage(){
+ const info=await request('/storage');const host=$('storage-list');if(!host)return info;host.replaceChildren();
+ const heading=document.createElement('p');heading.className='muted';heading.textContent='Validated B: only · '+info.paths.storage_root;host.append(heading);
+ Object.entries(STORAGE_LABELS).forEach(([key,label])=>{
+  const path=info.layout[key];const usage=info.usage[key]||{};const row=document.createElement('div');row.className='storage-row';
+  const name=document.createElement('b');name.textContent=label;const value=document.createElement('code');value.textContent=path||'';const size=document.createElement('small');size.textContent=(usage.files||0)+' files · '+formatBytes(usage.bytes||0);
+  row.append(name,value,size);host.append(row);
+ });
+ return info;
+}
+$('storage-refresh')?.addEventListener('click',()=>refreshStorage().catch(e=>status(e.message)));
+document.querySelectorAll('[data-storage-open]').forEach(button=>button.addEventListener('click',async()=>{try{await request('/storage/open/'+button.dataset.storageOpen);status('Opened '+STORAGE_LABELS[button.dataset.storageOpen]+'.');}catch(e){status(e.message);}}));
+refreshStorage().catch(()=>{const host=$('storage-list');if(host)host.textContent='Storage details are unavailable right now.';});

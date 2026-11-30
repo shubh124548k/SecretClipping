@@ -16,6 +16,17 @@ CATALOG = [
 ]
 
 ASPECTS={'vertical':(1080,1920),'square':(1080,1080),'portrait':(1080,1350),'landscape':(1920,1080),'threefour':(1080,1440)}
+CAM_FILLS=('cover','blur')
+
+def valid_cam_fill(value):
+    """One allowlist shared by the renderer, export validation and saved-clip re-edits."""
+    if value not in CAM_FILLS:raise ValueError('Choose a facecam fill: cover or blur.')
+    return value
+
+def _even_round(value):
+    """Nearest even pixel, half-up; never floors a fractional stacked panel."""
+    n=int(math.floor(float(value)+.5))
+    return n+n%2
 
 def output_settings(body):
     aspect=str(body.get('aspect','vertical'))
@@ -32,13 +43,14 @@ def text_positions(name, top=.32, caption_y=1450, width=1080, height=1920):
     if cam and cam['y']<100*height/1920:hook_y=cam['y']+cam['h']+30*height/1920
     if name=='side':hook_y=260*height/1920
     if caption_y==1450 and cam and cam['y']>900*height/1920:position=min(position,cam['y']-120*height/1920)
-    return {'hook_y':round(hook_y),'caption_y':round(position)}
+    # Keep both anchors on the canvas even when a stacked panel takes the full allowed 50%.
+    return {'hook_y':max(0,min(height,round(hook_y))),'caption_y':max(0,min(height,round(position)))}
 
 def geometry(name, top=.32, width=1080, height=1920):
     if name not in {x[0] for x in CATALOG}:raise ValueError('Choose a valid layout.')
     top=float(top)
     if not math.isfinite(top) or not .2<=top<=.5:raise ValueError('Face size must be between 20% and 50%.')
-    h=int(top*height)//2*2
+    h=_even_round(top*height)
     full={'source':'full','x':0,'y':0,'w':width,'h':height};game={**full,'source':'game'}
     if name=='blur':return {'mode':'blur','layers':[],'width':width,'height':height}
     if name in ('fill','game'):
@@ -104,7 +116,8 @@ def _track_crop(track, source_size):
     return w, h, expression(1), expression(2)
 
 
-def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_track=None, source_size=None):
+def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_track=None, source_size=None, cam_fill='cover'):
+    cam_fill=valid_cam_fill(cam_fill)
     spec = geometry(name, top, width, height)
     if spec['mode'] == 'blur':
         bw,bh=max(2,width//8*2),max(2,height//8*2)
@@ -128,15 +141,20 @@ def render_graph(name, rects, top=.32, width=1080, height=1920, cam_fx='', cam_t
             mask = ",format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)/2,2)),255,0)'"
         look = cam_fx if layer['source'] == 'cam' else ''
         cam_layer = layer['source'] == 'cam'
-        if cam_layer:
-            # Keep the sharp webcam at its natural aspect ratio, but fill the rest of its slot with a soft
-            # copy of the same source instead of black letterbox bars. The face is never cropped or stretched.
+        if cam_layer and cam_fill=='blur':
+            # Opt-in legacy look: keep the sharp webcam at its natural aspect ratio and fill the rest of
+            # the slot with a soft copy of the same source. Still available; never the default.
             parts.append(source+f'split=2[cam_bg{i}][cam_fg{i}]')
             parts.append(f'[cam_bg{i}]'+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos,'
                          f'crop={w}:{h},boxblur=12:4,setsar=1[cam_bg{i}o]')
             parts.append(f'[cam_fg{i}]'+crop+f'scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,'
                          f'setsar=1'+look+f'[cam_fg{i}o]')
             chain = f'[cam_bg{i}o][cam_fg{i}o]overlay=(W-w)/2:(H-h)/2:shortest=1'+mask
+        elif cam_layer:
+            # Default: cover-crop the tracked face box into the whole slot. No blur, no bars, no pad and
+            # no border; the crop is centred on the face box, so the subject survives the aspect change.
+            chain = source+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos'
+            chain += f',crop={w}:{h},setsar=1'+look+mask
         else:
             chain = source+crop+f'scale={w}:{h}:force_original_aspect_ratio=increase:flags=lanczos'
             chain += f',crop={w}:{h},setsar=1'+look+mask

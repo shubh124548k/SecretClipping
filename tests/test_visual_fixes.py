@@ -23,12 +23,24 @@ class FacecamSideBars(unittest.TestCase):
             with self.subTest(layout=name):
                 self.assertNotIn('(ow-iw)/2:(oh-ih)/2:black', graph)
                 if name == 'blur':
+                    self.assertIn('split=2[b][f]', graph)
+                    self.assertIn('boxblur=8:2', graph)
                     continue
-                self.assertIn('split=2[cam_bg1][cam_fg1]', graph)
+                # The default facecam slot is a sharp cover-crop: no blur, no
+                # letterbox overlay and no duplicate sharp/blur split.
+                self.assertNotIn('boxblur', graph)
+                self.assertNotIn('cam_bg', graph)
+                self.assertNotIn('cam_fg', graph)
+                self.assertNotIn('overlay=(W-w)/2:(H-h)/2', graph)
                 self.assertIn('force_original_aspect_ratio=increase:flags=lanczos', graph)
-                self.assertIn('boxblur=12:4', graph)
-                self.assertIn('force_original_aspect_ratio=decrease:flags=lanczos', graph)
-                self.assertIn('overlay=(W-w)/2:(H-h)/2:shortest=1', graph)
+                self.assertIn('crop=', graph)
+                # The deliberate legacy side-fill remains explicitly selectable.
+                blurred = layouts.render_graph(name, [CAM, GAME], top=.32, cam_track=TRACK,
+                                               source_size=(1920, 1080), cam_fill='blur')
+                self.assertIn('split=2[cam_bg1][cam_fg1]', blurred)
+                self.assertIn('boxblur=12:4', blurred)
+                self.assertIn('force_original_aspect_ratio=decrease:flags=lanczos', blurred)
+                self.assertIn('overlay=(W-w)/2:(H-h)/2:shortest=1', blurred)
 
     def test_facecam_still_keeps_effects_and_circle_mask(self):
         graph = layouts.render_graph('circle', [CAM, GAME], cam_fx='eq=contrast=1.1',

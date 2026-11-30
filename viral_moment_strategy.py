@@ -15,6 +15,7 @@ from typing import Any
 
 import candidate_discovery
 import candidate_ranking
+from translit import to_hinglish
 from candidate_models import CandidateStatus, ClipCandidate
 from timeline import finite_decimal
 from timeline_checkpoint import canonical_hash
@@ -32,13 +33,13 @@ VISUAL_SIGNALS = frozenset({"visual_scene_change", "visual_activity"})
 # They mark possible setup, reaction, suspense, reveal, humour, drama or
 # insight; they do not assign meaning that the speaker did not express.
 CUE_WORDS: dict[str, frozenset[str]] = {
-    "setup": frozenset({"first", "before", "when", "because", "imagine", "start", "started", "originally", "pehle", "shuru"}),
-    "tension": frozenset({"but", "wait", "suddenly", "wrong", "stuck", "danger", "finally", "lekin", "achanak", "galti", "phas"}),
-    "reaction": frozenset({"wow", "no", "haha", "lol", "omg", "seriously", "really", "sach", "pakka", "arey"}),
-    "reveal": frozenset({"actually", "turns", "found", "finally", "secret", "pata", "mil", "asli", "sach", "reveal"}),
-    "humour": frozenset({"funny", "joke", "laugh", "haha", "lol", "mast", "hasa"}),
-    "drama": frozenset({"police", "chase", "crash", "fight", "argument", "fire", "emergency", "gaadi", "chakka"}),
-    "insight": frozenset({"honestly", "truth", "lesson", "reason", "sach", "seekh"}),
+    "setup": frozenset({"first", "before", "when", "because", "imagine", "start", "started", "originally", "pehle", "pahle", "shuru", "shuruat", "chalo"}),
+    "tension": frozenset({"but", "wait", "suddenly", "wrong", "stuck", "danger", "finally", "lekin", "achanak", "galti", "phas", "phasa", "ruko", "sambhal", "khatra", "darr"}),
+    "reaction": frozenset({"wow", "no", "haha", "hahaha", "lol", "omg", "seriously", "really", "sach", "pakka", "arey", "arre", "yaar", "bhai", "jhakaas", "zabardast", "badhiya"}),
+    "reveal": frozenset({"actually", "turns", "found", "finally", "secret", "pata", "mil", "mila", "asli", "sach", "reveal", "sahi"}),
+    "humour": frozenset({"funny", "joke", "laugh", "haha", "hahaha", "lol", "mast", "hasa", "hansi", "mazaak", "maza"}),
+    "drama": frozenset({"police", "pulis", "chase", "crash", "fight", "argument", "fire", "emergency", "gaadi", "chakka", "goli", "dhamaka", "blast", "bhaag", "bhago", "bachao"}),
+    "insight": frozenset({"honestly", "truth", "lesson", "reason", "sach", "seekh", "matlab", "samajh"}),
 }
 CUE_WEIGHTS: dict[str, float] = {
     "setup": 1.0,
@@ -106,6 +107,10 @@ def _component(value: float, basis: str, evidence: Sequence[str], reason: str) -
 
 def _token(text: Any) -> str:
     raw = str(text or "").casefold()
+    # Match Devanagari and Roman Hinglish with the same cue lexicon without
+    # rewriting the stored word or its timestamp.
+    if any("\u0900" <= char <= "\u097f" for char in raw):
+        raw = to_hinglish(raw)
     return "".join(char for char in raw if char.isalnum() or char == "'").strip("'")
 
 

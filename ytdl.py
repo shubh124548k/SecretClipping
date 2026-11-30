@@ -48,36 +48,12 @@ def update_ytdlp(force=False):
 
 update_ytdlp()          # must run before yt_dlp is imported so the new version is the one that loads
 import yt_dlp
-try:
-    from yt_dlp.networking.exceptions import NoSupportingHandlers
-except Exception:  # pragma: no cover - older yt-dlp
-    NoSupportingHandlers = ()
 
 BLOCK_MARKERS = ('not a bot', 'sign in to confirm', 'cookies-from-browser', 'http error 403', 'http error 429', 'too many requests')
 
 def is_blocked(error):
     text = str(error).lower()
     return any(m in text for m in BLOCK_MARKERS)
-
-def _no_supporting_handler_detail(error):
-    """Return a readable detail for yt-dlp networking NoSupportingHandlers, or ''."""
-    if not NoSupportingHandlers or not isinstance(error, NoSupportingHandlers):
-        return ''
-    parts = []
-    for ue in getattr(error, 'unsupported_errors', []) or []:
-        h = getattr(getattr(ue, 'handler', None), 'RH_NAME', None)
-        msg = str(getattr(ue, 'msg', ue) or '').strip()
-        if msg:
-            parts.append(f'{msg}' + (f' ({h})' if h else ''))
-    for xe in getattr(error, 'unexpected_errors', []) or []:
-        parts.append(f'{type(xe).__name__}: {str(xe).strip()[:300]}')
-    # Deduplicate while preserving order
-    seen = set(); out = []
-    for p in parts:
-        k = p.lower()
-        if k in seen: continue
-        seen.add(k); out.append(p)
-    return '; '.join(out)
 
 def _config():
     saved = {}
@@ -145,27 +121,11 @@ class YDL:
                 if is_blocked(e):
                     blocked = True
                     continue
-                # NoSupportingHandlers means the request URL/scheme/extension is not supported
-                # by available handlers, or handlers crashed unexpectedly. Retrying with different
-                # YouTube client/cookie options won't fix URL-scheme/protocol support problems.
-                if NoSupportingHandlers and isinstance(e, NoSupportingHandlers):
-                    if not is_default:
-                        continue
-                    break
                 if not is_default:      # cookies unreadable, client unsupported, ...: just try the next way
                     continue
                 raise
         if blocked:
-            detail = _no_supporting_handler_detail(first)
-            msg = GUIDE
-            if detail:
-                msg += f' (Network detail: {detail})'
-            raise RuntimeError(msg) from first
-        detail = _no_supporting_handler_detail(first)
-        if detail:
-            raise RuntimeError('The video could not be downloaded because the network connection failed. '
-                               'Check your internet connection, proxy/firewall settings, or upload the MP4 directly. '
-                               f'(Network detail: {detail})') from first
+            raise RuntimeError(GUIDE) from first
         raise first
 
     def extract_info(self, url, download=True, **kw):

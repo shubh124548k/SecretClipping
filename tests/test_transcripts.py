@@ -32,4 +32,26 @@ class Transcripts(unittest.TestCase):
             (data/'source.mp4').write_bytes(b'new source')
             self.assertTrue(routes['/transcripts/load']({'id':'source'})['missing'])
 
+    def test_language_validation_uses_the_full_menu(self):
+        self.assertTrue(transcripts.language_ok(None))
+        self.assertTrue(transcripts.language_ok('en'))
+        self.assertTrue(transcripts.language_ok('hinglish'))
+        self.assertTrue(transcripts.language_ok('es'))
+        self.assertFalse(transcripts.language_ok('not-a-language'))
+
+    def test_hinglish_import_romanizes_only_devanagari_tokens(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data=Path(tmp);(data/'source.mp4').touch();app=FastAPI();state={}
+            transcripts.attach(app,data,state,lambda p:{'duration':100},lambda *a:None)
+            routes={r.path:r.endpoint for r in app.routes}
+            source={'id':'source','language':'hinglish','words':[
+                {'start':1.0,'end':1.4,'text':'नमस्ते'},
+                {'start':1.5,'end':1.9,'text':'Café'},
+            ]}
+            imported=routes['/transcripts/import'](source)
+            self.assertEqual([w['text'] for w in imported['words']],['namaste','Café'])
+            self.assertEqual([(w['start'],w['end']) for w in imported['words']],[(1.0,1.4),(1.5,1.9)])
+            cached=routes['/transcripts/load']({'id':'source','language':'hinglish'})
+            self.assertEqual([w['text'] for w in cached['transcript']['words']],['namaste','Café'])
+
 if __name__=='__main__':unittest.main()

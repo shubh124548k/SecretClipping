@@ -1,7 +1,8 @@
-"""Test bootstrap: enforce the same B:-only storage policy as the app.
+"""Test bootstrap: apply the same writable-storage policy as the app.
 
 Importing storage before test collection pins TEMP/TMP/cache environment
-variables to B:, so pytest temporary directories never land on C:.
+variables to the active storage root, so pytest temporary directories stay
+with the validated application data.
 """
 from __future__ import annotations
 

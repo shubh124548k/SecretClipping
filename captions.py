@@ -12,8 +12,11 @@ def large_v3():
     return str(snaps[0]) if snaps else 'large-v3'
 
 def _best_hindi():
-    """large-v3 is clearly better at Hindi than distilled turbo, but on a 6 GB GPU shared with other apps it measured
-    ~6 minutes for a 40 s clip (memory spill). Auto-use it only when 3.4 GB of GPU memory is really free."""
+    """Prefer local large-v3 for Auto/Hindi/Hinglish when enough GPU memory is free.
+
+    UI Auto promises Hindi -> Hinglish; without this gate a Hindi clip silently fell
+    back to the distilled/small model. An explicit caller-supplied model still wins.
+    """
     try:
         if os.environ.get('NEONCLIPPING_CPU')=='1':return ''
         free=int(subprocess.run(['nvidia-smi','--query-gpu=memory.free','--format=csv,noheader,nounits'],capture_output=True,text=True,timeout=5).stdout.split()[0])
@@ -53,57 +56,96 @@ def ascii_fold(text):
     folded=''.join(c for c in unicodedata.normalize('NFKD',text) if not unicodedata.combining(c))
     return ''.join(c for c in folded if ord(c)<128 or c in '’‘“”…।')
 
+REPEAT_GAP_SECONDS=1.0
 def collapse_repeats(words,limit=3):
     """Whisper sometimes loops on noisy audio ("chal chal chal chal chal ..."). A word said more than `limit` times in a row is cut back to `limit`
-    (Hindi really does say "bhaag bhaag bhaag", so three in a row stay)."""
-    out=[];run=0;prev=None
+    (Hindi really does say "bhaag bhaag bhaag", so three in a row stay). A real gap between repeats is commentary, not a loop."""
+    out=[];run=0;prev=None;prev_end=None
     for w in words:
-        key=w['text'].lower().strip('.,!?;:')
-        run=run+1 if key==prev else 1
+        key=w['text'].lower().strip('.,!?;:।॥…')
+        gap=None
+        if key==prev and prev_end is not None:
+            try:gap=float(w.get('start'))-float(prev_end)
+            except (KeyError,TypeError,ValueError,OverflowError):gap=None
+        continuous=gap is None or gap<=REPEAT_GAP_SECONDS
+        run=run+1 if key==prev and continuous else 1
         prev=key
+        try:prev_end=float(w.get('end'))
+        except (KeyError,TypeError,ValueError,OverflowError):prev_end=None
         if key and run>limit:continue
         out.append(w)
     return out
 
+DEVARANGE=('\u0900','\u097f')
+def has_devanagari(text):
+    """True only when Devanagari letters are actually present (matras alone do not count)."""
+    return any(DEVARANGE[0]<=ch<=DEVARANGE[1] for ch in str(text))
+
+def romanize_hindi_words(words):
+    """Idempotent script conversion for supplied words: only Devanagari tokens change.
+    Latin English/Hinglish words, accents and all timestamps are preserved. Input is not mutated."""
+    out=[]
+    for word in words:
+        text=str(word.get('text',''))
+        if has_devanagari(text):text=ascii_fold(to_hinglish(text)).strip()
+        if text:out.append({**word,'text':text})
+    return out
+
+def normalize_supplied_words(words,language=None):
+    """Export policy for user/imported words. Explicit Hindi stays Devanagari; Hinglish and
+    Auto-with-Devanagari become Latin without touching already-Latin words or times."""
+    if not isinstance(words,list) or language=='hi':return words
+    if language=='hinglish' or (language is None and any(has_devanagari(w.get('text','')) for w in words if isinstance(w,dict))):
+        return romanize_hindi_words(words)
+    return words
+
 TURBO_FILES=('model.bin','config.json','tokenizer.json','vocabulary.json')
 def _turbo_spec():
-    """Path of a COMPLETE large-v3-turbo snapshot. A half-finished download (only model.bin) used to fail every job with
-    "Cannot load the vocabulary from the model directory", so an incomplete one is repaired (missing small files only)."""
+    """Path of a COMPLETE local high-quality model snapshot; never triggers a download.
+
+    A half-finished turbo snapshot used to fail with "Cannot load the vocabulary".
+    A complete local large-v3 snapshot is the offline fallback before 'small'.
+    """
     repo='mobiuslabsgmbh/faster-whisper-large-v3-turbo'
     snaps=storage.hf_hub_dir()/('models--'+repo.replace('/','--')+'/snapshots')
-    def complete():
-        return [p for p in snaps.glob('*') if all((p/f).exists() for f in TURBO_FILES)]
-    ok=complete()
-    if not ok:
-        try:
-            from huggingface_hub import snapshot_download
-            snapshot_download(repo)
-            ok=complete()
-        except Exception:pass
-    return str(ok[0]) if ok else 'small'
+    ok=[p for p in snaps.glob('*') if all((p/f).exists() for f in TURBO_FILES)] if snaps.exists() else []
+    if ok:return str(ok[0])
+    try:
+        big=large_v3()
+        if big!='large-v3' and all((Path(big)/f).exists() for f in TURBO_FILES):return big
+    except Exception:pass
+    return 'small'
 
 LOCK=threading.Lock()
+ASR_CONTEXT=1.0   # one second of acoustic context on both sides; exported word times stay relative to the requested range
 
 def transcribe(source,start,end,data,report=lambda message:None,language=None,model=None):
-    report('Loading local speech model (first use may download it)')
     from faster_whisper import WhisperModel
-    spec=model or os.environ.get('FACECAM_ASR_MODEL','') or (_best_hindi() if language in ('hi','hinglish') else '')
+    spec=model or os.environ.get('FACECAM_ASR_MODEL','') or (_best_hindi() if language in (None,'hi','hinglish') else '')
     if not spec:
         spec=_turbo_spec()
     model_tag=Path(spec).name[:14]
-    key=f'{source.stem}-{start:.2f}-{end:.2f}-{language or "auto"}-{model_tag}-v4'
+    # Roman Hinglish now uses a different prompt; the suffix prevents stale Devanagari-prompt words.
+    suffix='-roman' if language=='hinglish' else ''
+    key=f'{source.stem}-{start:.2f}-{end:.2f}-{language or "auto"}-{model_tag}-v5{suffix}'
     cached=data/(key+'.words.json')
     if cached.exists():return json.loads(cached.read_text(encoding='utf-8'))
+    report('Loading local speech model')
+    duration=end-start
+    crop_start=max(0,start-ASR_CONTEXT)
+    crop_end=end+ASR_CONTEXT
+    left=start-crop_start
     with LOCK:
         MODEL=MODELS.get(spec)
         if MODEL is None:
             MODEL=MODELS[spec]=_load(WhisperModel,spec,data)
         audio=data/(key+'.wav')
-        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(start),'-t',str(end-start),'-i',str(source),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
+        subprocess.run(['ffmpeg','-y','-v','error','-ss',str(crop_start),'-t',str(crop_end-crop_start),'-i',str(source),'-vn','-ac','1','-ar','16000',str(audio)],capture_output=True,check=True,timeout=300)
         try:
             report('Transcribing selected clip locally')
-            # 'hinglish' = Hindi speech written in Roman letters (a Roman-script prompt steers Whisper to it)
-            prompt=DEVA_PROMPT if language in ('hi','hinglish') else None
+            # Hindi speech stays Hindi for the model; the prompt controls the OUTPUT SCRIPT.
+            # Roman Hinglish finally uses ROMAN_PROMPT instead of the unused constant (was DEVA_PROMPT for both).
+            prompt=DEVA_PROMPT if language=='hi' else ROMAN_PROMPT if language=='hinglish' else None
             segments,info=MODEL.transcribe(str(audio),beam_size=5,language=('hi' if language=='hinglish' else language) or None,initial_prompt=prompt,word_timestamps=True,vad_filter=True,condition_on_previous_text=False)
             words=[]
             for segment in segments:
@@ -115,11 +157,20 @@ def transcribe(source,start,end,data,report=lambda message:None,language=None,mo
                     if language=='hinglish' or auto_hindi:
                         # Romanize only Devanagari tokens. Already-Latin words (English or code-switched)
                         # pass through exactly as Whisper heard them: no translation, accent-stripping or correction.
-                        if any('\u0900'<=ch<='\u097f' for ch in text):text=ascii_fold(to_hinglish(text)).strip()
-                    if text and w.end>w.start:words.append({'start':round(max(0,w.start),3),'end':round(min(end-start,w.end),3),'text':text})
+                        if has_devanagari(text):text=ascii_fold(to_hinglish(text)).strip()
+                    if not text or not w.end>w.start:continue
+                    # Shift padded-crop times back to the requested range. Words spanning a boundary are
+                    # clamped instead of dropped, so first/last syllables keep their original alignment.
+                    a=round(w.start-left,3);z=round(w.end-left,3)
+                    if z<=0 or a>=duration:continue
+                    a=round(max(0,a),3);z=round(min(duration,z),3)
+                    if z>a:words.append({'start':a,'end':z,'text':text})
             words=collapse_repeats(words)
-            result={'words':words,'language':info.language,'duration':end-start,'model':model_tag}
-            cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8');return result
+            result={'words':words,'language':info.language,'duration':duration,'model':model_tag}
+            # An empty pass (VAD gating, music-only audio, a failed decode) is not a
+            # valid transcript. Caching it would permanently hide real speech.
+            if words:cached.write_text(json.dumps(result,ensure_ascii=False),encoding='utf-8')
+            return result
         finally:audio.unlink(missing_ok=True)
 
 def stamp(t,ass=False):
@@ -159,6 +210,14 @@ def resolve_style(style):
 
 def safe(text):return str(text).replace('\\','/').replace('{','(').replace('}',')').replace('\n',' ')
 
+def display_width(text):
+    """Approximate rendered width: Devanagari marks/matras add no cells; non-Latin bases count double."""
+    import unicodedata
+    def cells(ch):
+        if unicodedata.category(ch).startswith('M'):return 0
+        return 1 if ord(ch)<128 else 2
+    return sum(cells(ch) for ch in str(text))
+
 def group_words(words,max_words=4,max_chars=24,gap=0.45):
     """2-4 word caption groups that follow the speech: break after punctuation or a pause, never mid-phrase padding."""
     groups=[];cur=[]
@@ -166,8 +225,8 @@ def group_words(words,max_words=4,max_chars=24,gap=0.45):
         cur.append(w)
         nxt=words[i+1] if i+1<len(words) else None
         text=w['text'].rstrip()
-        chars=sum(len(x['text'])+1 for x in cur)
-        stop=nxt is None or len(cur)>=max_words or (len(cur)>=2 and (text[-1:] in '.?!,;:।…' or nxt['start']-w['end']>gap)) or (len(cur)>=2 and chars+len(nxt['text'])>max_chars)
+        chars=sum(display_width(x['text'])+1 for x in cur)
+        stop=nxt is None or len(cur)>=max_words or (len(cur)>=2 and (text[-1:] in '.?!,;:।…' or nxt['start']-w['end']>gap)) or (len(cur)>=2 and chars+display_width(nxt['text'])>max_chars)
         if stop:groups.append(cur);cur=[]
     # a lone trailing word reads badly: merge it into the previous group when that stays <=4 words
     if len(groups)>1 and len(groups[-1])==1 and len(groups[-2])<max_words and groups[-1][0]['start']-groups[-2][-1]['end']<gap:
@@ -240,7 +299,9 @@ def write(words,style,folder,name,hook='',position=1450,hook_y=300,width=1080,he
          '[V4+ Styles]','Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding',
          'Style: Main,Arial,72,&H00FFFFFF,&H0000FFFF,&H00100B18,&H99000000,-1,0,0,0,100,100,0,0,1,5,2,5,50,50,0,1',
          '[Events]','Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text']
-    font=custom.get('caption_font') or profile['font']
+    font=custom.get('caption_font')
+    if not font and any(has_devanagari(w['text']) for w in words):font='Nirmala UI'   # installed Windows Devanagari font; no download
+    font=font or profile['font']
     ass[7]=ass[7].replace('Main,Arial,','Main,'+font+',')
     font_size=custom.get('caption_size',profile['size'])
     srt=[];groups=group_words(words,max_words=custom.get('caption_max_words',4),max_chars=int((width-100*width/1080)/(font_size*scale*0.62)))

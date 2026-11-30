@@ -240,6 +240,37 @@ class FunnelVerificationSelectionTests(unittest.TestCase):
             self.assertIn(info["status"], {"verified", "uncertain"})
             self.assertGreater(info["event_count"], 0)
 
+    def test_timed_transcript_words_keep_a_window_without_measured_evidence(self):
+        record_id = "transcript-record"
+        event = make_event(300, 10.0, 18.0, "chunk-000000", record_id=record_id)
+        record = make_record(300, "chunk-000000", 0.0, 100.0, status="failed")
+        record["record_id"] = record_id
+        candidates = [
+            make_candidate(
+                300, 10.0, 18.0, event, 0.8,
+                record_status="failed", chunk_id="chunk-000000", record_id=record_id,
+            )
+        ]
+        ranked = CandidateRankingResult(
+            candidates=candidates,
+            parameters={"preferred_min_seconds": 8.0, "preferred_max_seconds": 20.0},
+            evaluated_count=len(candidates),
+        )
+        words = [
+            {"start": 10.0 + index, "end": 10.5 + index, "text": text}
+            for index, text in enumerate(("bhai", "dekho", "galti", "yaar"))
+        ]
+        funnel = candidate_funnel.CandidateFunnel(
+            events=[event], evidence_records=[record], transcript_words=words,
+            source_duration=400.0, clip_length=20.0, target_count=1,
+        )
+        prepared = funnel.prepare(ranked)
+        self.assertEqual(len(prepared.candidates), 1)
+        info = prepared.candidates[0].relationships["funnel"]["deep_verification"]
+        self.assertEqual(info["status"], "uncertain")
+        self.assertEqual(info["positive_record_count"], 0)
+        self.assertEqual(info["transcript_word_count"], 4)
+
     def test_global_final_selection_is_overlap_aware_and_preserves_regions(self):
         ranked, events, records = make_dataset()
         funnel = make_funnel(events, records)
@@ -291,11 +322,29 @@ class ProductionWiringTests(unittest.TestCase):
         )
         with patch.object(stage_engine, "run_pipeline", return_value=result) as run, patch.object(
             smart, "_stage_find", return_value=([], "stubbed")
-        ):
+        ), patch.object(smart, "_legacy_find", return_value=([], "legacy")):
             clips, engine = smart.find("source.mp4", 400.0, 4, 20.0, lambda *_: None)
         self.assertEqual(clips, [])
-        self.assertEqual(engine, "stubbed")
+        self.assertEqual(engine, "legacy | stage candidates filtered; legacy fallback")
         self.assertEqual(run.call_args.kwargs["target_count"], 4)
+
+    def test_stage_candidates_filtered_to_zero_retain_legacy_clips(self):
+        result = stage_engine.PipelineResult(
+            candidates=[stage_engine.StageCandidate(start=0.0, end=8.0, ranking_score=0.5)],
+            report={"diagnostics": ["transcript filter"]},
+            complete=True,
+        )
+        legacy_clips = [{"start": 0.0, "end": 8.0, "score": 42}]
+        with patch.object(stage_engine, "run_pipeline", return_value=result), patch.object(
+            smart, "_stage_find", return_value=([], "stubbed")
+        ), patch.object(smart, "_legacy_find", return_value=(legacy_clips, "legacy")):
+            clips, engine = smart.find("source.mp4", 400.0, 4, 20.0, lambda *_: None)
+        self.assertEqual(clips, legacy_clips)
+        self.assertIn("legacy fallback", engine)
+        self.assertTrue(any(
+            "Stage candidates filtered to zero" in item
+            for item in clips[0]["stage_report"]["diagnostics"]
+        ))
 
     def test_stage_engine_has_additive_target_count_parameter(self):
         self.assertIn("target_count", stage_engine.run_pipeline.__code__.co_varnames)

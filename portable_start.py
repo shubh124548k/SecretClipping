@@ -1,20 +1,22 @@
 #!/usr/bin/env python3
-"""Portable launcher template with no SUBST drive dependency.
+"""Windows portable launcher helper for SecretClipping.
 
-The batch launcher passes the real installation folder. This helper never reads
-or propagates NEONCLIPPING_SHORT_DRIVE, so an inherited stale S: value cannot
-recreate the virtual drive after the launcher exits. The package may be
-extracted on any local drive; no B: requirement is imposed here.
+The batch launcher passes the real installation folder. This helper starts the
+bundled backend from that exact folder. It does not create drive mappings, copy
+the package, require a particular drive letter, or require a particular folder
+name. A persisted storage choice is honoured through the storage module.
 """
 from __future__ import annotations
 
 import datetime as dt
+import json
 import os
 import socket
 import subprocess
 import sys
 import time
 import urllib.request
+import uuid
 import webbrowser
 from pathlib import Path
 
@@ -33,13 +35,49 @@ def fail(message: str) -> "NoReturn":
 
 
 def install_root() -> Path:
+    """Resolve and validate the actual extracted application directory."""
     raw = os.environ.get("NEONCLIPPING_PORTABLE_INSTALL", "").strip()
     if not raw:
         fail("NEONCLIPPING_PORTABLE_INSTALL is not set. Start SecretClipping from Start SecretClipping.bat.")
-    install = Path(raw).resolve()
-    if not install.is_dir():
-        fail(f"Portable install folder does not exist: {install}")
+    install = Path(raw).expanduser().resolve()
+    required = (
+        "app/app.py",
+        "app/portable_start.py",
+        "app/storage.py",
+        "py/python.exe",
+        "sp/yt_dlp/__init__.py",
+        "ffmpeg/bin/ffmpeg.exe",
+        "ffmpeg/bin/ffprobe.exe",
+    )
+    missing = [relative for relative in required if not (install / relative).is_file()]
+    if missing:
+        fail(
+            "The extracted SecretClipping package is incomplete. Missing: "
+            + ", ".join(missing)
+            + f". Re-extract the ZIP into a writable folder; got {install}."
+        )
     return install
+
+
+def writable_log_root(install: Path) -> Path:
+    """Put launcher logs with the app when writable, otherwise in user storage."""
+    candidates = [install / "logs"]
+    local = os.environ.get("LOCALAPPDATA", "").strip()
+    if local:
+        candidates.append(Path(local) / "SecretClipping" / "logs")
+    else:
+        candidates.append(Path.home() / ".secretclipping" / "logs")
+    for candidate in candidates:
+        resolved = candidate.expanduser().resolve()
+        try:
+            resolved.mkdir(parents=True, exist_ok=True)
+            probe = resolved / f".sc-write-{uuid.uuid4().hex}"
+            probe.write_bytes(b"")
+            probe.unlink(missing_ok=True)
+            return resolved
+        except OSError:
+            continue
+    fail("No writable log folder is available. Choose a writable installation or user folder.")
 
 
 def port_is_free(port: int) -> bool:
@@ -48,17 +86,26 @@ def port_is_free(port: int) -> bool:
         return sock.connect_ex(("127.0.0.1", port)) != 0
 
 
-def configure_environment(install: Path) -> tuple[dict[str, str], Path, Path]:
+def existing_instance_is_healthy() -> bool:
+    """Return True only when the port is serving a healthy SecretClipping backend."""
+    try:
+        with urllib.request.urlopen(HEALTH, timeout=2) as response:
+            if response.status != 200:
+                return False
+            payload = json.loads(response.read().decode("utf-8", "replace"))
+            return payload.get("ok") is True
+    except Exception:
+        return False
+
+
+def configure_environment(install: Path) -> dict[str, str]:
     env = os.environ.copy()
-    # Drop stale mapping state inherited from an older launcher/install.
+    # A stale inherited mapping from an older launcher must never be revived.
     env.pop("NEONCLIPPING_SHORT_DRIVE", None)
-    app_dir = install / "app"
-    python_exe = install / "py" / "python.exe"
+    env.pop("NEONCLIPPING_RELOCATED", None)
     env.update(
         {
-            "NEONCLIPPING_PROJECT_ROOT": str(install),
-            "NEONCLIPPING_STORAGE_ROOT": str(install),
-            "NEONCLIPPING_DATA_DIR": str(install / "data"),
+            "NEONCLIPPING_PORTABLE_INSTALL": str(install),
             "NEONCLIPPING_PORT": str(PORT),
             "NEONCLIPPING_LAN": "",
             "NEONCLIPPING_NO_AUTOUPDATE": "1",
@@ -73,52 +120,72 @@ def configure_environment(install: Path) -> tuple[dict[str, str], Path, Path]:
     for name in ("NO_PROXY", "no_proxy"):
         current = env.get(name, "").strip()
         env[name] = "127.0.0.1,localhost" + ("," + current if current else "")
-    return env, app_dir, python_exe
+    return env
 
 
 def main() -> int:
     install = install_root()
-    backend = install / "app" / "app.py"
-    if not backend.is_file():
-        fail(f"Bundled backend was not found at {backend}.")
-
-    logs = install / "logs"
-    logs.mkdir(parents=True, exist_ok=True)
-    log_file = (logs / "startup.log").open("w", encoding="utf-8", newline="\n")
+    app_dir = install / "app"
+    python_exe = install / "py" / "python.exe"
+    backend = app_dir / "app.py"
+    logs = writable_log_root(install)
+    log_path = logs / "startup.log"
+    log_file = log_path.open("w", encoding="utf-8", newline="\n")
 
     def log(message: str) -> None:
-        log_file.write(f"{utc()} {message}\n")
+        line = f"{utc()} {message}\n"
+        log_file.write(line)
         log_file.flush()
         print(message, flush=True)
 
     try:
-        env, app_dir, _python_exe = configure_environment(install)
-        os.environ.pop("NEONCLIPPING_SHORT_DRIVE", None)
+        env = configure_environment(install)
+        sys.path.insert(0, str(app_dir))
         os.environ.update(
             {
-                "NEONCLIPPING_PROJECT_ROOT": env["NEONCLIPPING_PROJECT_ROOT"],
-                "NEONCLIPPING_STORAGE_ROOT": env["NEONCLIPPING_STORAGE_ROOT"],
-                "NEONCLIPPING_DATA_DIR": env["NEONCLIPPING_DATA_DIR"],
+                "NEONCLIPPING_PORTABLE_INSTALL": str(install),
+                "NEONCLIPPING_PORT": str(PORT),
             }
         )
-        import storage  # validates the portable storage root and creates isolated dirs
+        try:
+            import storage
+        except Exception as exc:
+            fail("Storage setup failed: " + str(exc))
 
         log("SecretClipping portable startup")
         log(f"Install root: {install}")
+        log(f"Python: {python_exe}")
         log("Storage: " + str(storage.describe()))
+        log(f"Launcher log: {log_path}")
         if not port_is_free(PORT):
-            fail(f"Port {PORT} is already in use. Close the existing SecretClipping window before starting another copy.")
+            if existing_instance_is_healthy():
+                log(f"Port {PORT} is already serving a healthy SecretClipping instance.")
+                if os.environ.get("NEONCLIPPING_NO_BROWSER", "") == "1":
+                    log("Automatic browser opening disabled for this verification run.")
+                else:
+                    try:
+                        webbrowser.open(WELCOME, new=2)
+                        log("Opened the existing instance: " + WELCOME)
+                    except Exception as exc:
+                        log("Browser could not be opened automatically: " + str(exc))
+                return 0
+            fail(
+                f"Port {PORT} is in use by another application. Close it or set "
+                "NEONCLIPPING_PORT to a free port, then start SecretClipping again."
+            )
         log(f"Port {PORT} is free.")
 
         log("Starting backend: " + str(backend))
-        # Embedded Python uses python312._pth and does not add the script dir.
+        # The bundled embedded Python uses python312._pth and does not add the
+        # script directory to sys.path. Insert it explicitly before running
+        # app.py so imports resolve from the portable app tree.
         backend_code = (
             "import runpy,sys;"
             f"sys.path.insert(0, {str(app_dir)!r});"
             f"runpy.run_path({str(backend)!r}, run_name='__main__')"
         )
         process = subprocess.Popen(
-            [sys.executable, "-E", "-s", "-B", "-c", backend_code],
+            [str(python_exe), "-E", "-s", "-B", "-c", backend_code],
             cwd=str(app_dir),
             env=env,
             stdout=log_file,

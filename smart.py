@@ -127,12 +127,14 @@ def _legacy_find(src,duration,count,length,report,language=None,data=None,min_le
     for i,c in enumerate(clips):
         report(.3+.65*i/len(clips),f'Reading moment {i+1}/{len(clips)}')
         try:
-            if words:      # YouTube transcript already in hand: no speech model needed
+            if words:      # YouTube/full-source transcript already in hand: no speech model needed
                 from captions_yt import window
-                r={'words':window(words,c['start'],c['end']),'language':'yt'}
-            else:r=transcribe(src,c['start'],c['end'],data,lambda m:None,language,'small' if deep else SCOUT_MODEL)
+                r={'words':window(words,c['start'],c['end']),'language':'yt','word_source':'yt'}
+            else:
+                r=dict(transcribe(src,c['start'],c['end'],data,lambda m:None,language,'small' if deep else SCOUT_MODEL))
+                r['word_source']='local-scout'   # cannot be promoted to final captions without a quality pass
             text=' '.join(w['text'] for w in r['words'])
-            c['transcript']=text;c['language']=r.get('language');c['words']=r['words'];snap(c,c['words'],min_len or length*.5,length)
+            c['transcript']=text;c['language']=r.get('language');c['words']=r['words'];c['word_source']=r.get('word_source','local-scout');snap(c,c['words'],min_len or length*.5,length)
             text=' '.join(w['text'] for w in c['words']);c['transcript']=text
             if not curation.passes_filters(text,includes,excludes):c['excluded']=True;continue
             c['focus_match']=curation.focus_match(brief,text) if brief else None
@@ -166,7 +168,7 @@ def _stage_find(result,src,duration,count,length,report,language,data,min_len,wo
         if words:
             from captions_yt import window
             cw=window(words,start,end)
-            lang='yt'
+            lang='yt';source='yt'
         else:
             try:
                 r=transcribe(src,start,end,data,lambda m:None,language,'small' if deep else SCOUT_MODEL)
@@ -174,7 +176,7 @@ def _stage_find(result,src,duration,count,length,report,language,data,min_len,wo
                 filtered.append(f'{start:g}-{end:g}: transcript unavailable ({str(e)[:80]})')
                 continue
             cw=r.get('words') or []
-            lang=r.get('language',language)
+            lang=r.get('language',language);source='local-scout'
         text=' '.join(str(w.get('text','')) for w in cw)
         if not curation.passes_filters(text,includes,excludes):
             filtered.append(f'{start:g}-{end:g}: transcript filter')
@@ -183,6 +185,7 @@ def _stage_find(result,src,duration,count,length,report,language,data,min_len,wo
         if not clip:
             filtered.append(f'{start:g}-{end:g}: invalid Stage candidate')
             continue
+        clip['word_source']=source
         clips.append(clip)
         if len(clips)>=count:
             break
@@ -210,26 +213,34 @@ def find(src,duration,count,length,report,language=None,data=None,min_len=None,m
             progress=lambda f,m:report(.25*f,m))
     except Exception as e:  # noqa: BLE001 - legacy finder is the availability fallback
         stage_error=str(e)[:300]
+    stage_filtered_empty=False
     if result is not None and result.complete and result.candidates:
         clips,engine=_stage_find(result,src,duration,count,length,report,language,data,min_len,words,deep,weights,select,profile,brief,includes,excludes)
-        for clip in clips:
-            clip.setdefault('stage_report',result.report)
-        return clips,engine
+        if clips:
+            for clip in clips:
+                clip.setdefault('stage_report',result.report)
+            return clips,engine
+        stage_filtered_empty=True
     clips,engine=_legacy_find(src,duration,count,length,report,language,data,min_len,motion,words,deep,weights,select,profile,brief,includes,excludes)
-    if result is not None or stage_error:
-        details=result.report if result is not None else {
+    if stage_filtered_empty or result is not None or stage_error:
+        details=(result.report if result is not None else {
             'engine_version':stage_engine.ENGINE_VERSION,
             'diagnostics':[stage_error],
             'coverage':{'status':'unverified','complete':False},
-        }
+        }) or {}
         diagnostics=list(details.setdefault('diagnostics',[]))
-        diagnostics.append('Stage engine unavailable; legacy finder retained')
+        if stage_filtered_empty:
+            diagnostics.append('Stage candidates filtered to zero; legacy finder retained')
+            suffix='stage candidates filtered; legacy fallback'
+        else:
+            diagnostics.append('Stage engine unavailable; legacy finder retained')
+            suffix='stage evidence unavailable; legacy fallback'
         details['diagnostics']=sorted(set(str(item) for item in diagnostics))
         details.setdefault('coverage',{'status':'unverified','complete':False})
         details.setdefault('chunk',{'planned':0,'processed':0})
         details.setdefault('retry',{'recovery_work':0,'processed':0,'failed':0,'cancelled':False})
-        details['candidate_count']=0
+        details['candidate_count']=len(result.candidates) if stage_filtered_empty else 0
         for clip in clips:
             clip.setdefault('stage_report',details)
-        engine+=' | stage evidence unavailable; legacy fallback'
+        engine+=' | '+suffix
     return clips,engine

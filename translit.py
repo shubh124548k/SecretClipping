@@ -38,6 +38,7 @@ VOWELS = {'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': '
 MATRAS = {'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o', 'ॅ': 'e'}
 VIRAMA, NUKTA_C, ANUSVARA, CHANDRA = '्', '़', 'ं', 'ँ'
 DEVA = re.compile(r'[ऀ-ॿ]')
+DEVANAGARI_DIGITS = str.maketrans({chr(0x0966 + n): str(n) for n in range(10)})
 
 def _syllables(word):
     """[(consonant-cluster, vowel or None-for-inherent, trailing-nasal)]"""
@@ -110,5 +111,6 @@ def to_hinglish(token):
     while a < b and token[a] in PUNCT: a += 1
     while b > a and token[b - 1] in PUNCT: b -= 1
     lead, core, tail = token[:a], token[a:b], token[b:]
+    core = core.translate(DEVANAGARI_DIGITS)   # keep Hindi numerals as real words, with their timestamps
     parts = re.split(r'([^ऀ-ॿ]+)', core)
     return (lead + ''.join(word_to_hinglish(p) if DEVA.search(p) else p for p in parts) + tail).replace(chr(0x964), '.').replace(chr(0x965), '.')

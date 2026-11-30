@@ -144,7 +144,8 @@ class Plan:
         """Return a graph that ends in [base] (width x height)."""
         self.width, self.height = width, height
         self.s = width / 1080.0
-        fps, self.has_audio = source_info(src)
+        source_flags = getattr(self, 'source_flags', None)
+        fps, self.has_audio = source_flags if source_flags is not None else source_info(src)
         self.fps = fps
         g = base_graph
         if self.template != 'none':
@@ -330,8 +331,14 @@ class Plan:
         return under, ev
 
     # ---- audio
-    def audio(self, duration):
-        """-> (filter_complex_part or None, map label or None). Source audio is label [0:a]."""
+    def audio(self, duration, voice_filter=None, tail_filter=None):
+        """-> (filter_complex_part or None, map label or None). Source audio is label [0:a].
+
+        ``voice_filter`` is inserted before the music mix so the spoken clip is
+        enhanced, never the downloaded music bed. A/V timing is untouched.
+        ``tail_filter`` is appended after the mix (fades/post-mix limiting) so it
+        applies to voice and music together; it is ignored when there is no music.
+        """
         if not self.music:
             return None, None
         idx = self.add_input(['-stream_loop', '-1', '-i', str(self.music)])
@@ -339,11 +346,16 @@ class Plan:
         rise = f"if(lt(t,{d - r:.3f}),{v:.3f},{v:.3f}+({p:.3f}-{v:.3f})*(t-{d - r:.3f})/{r:.3f})"
         bed = f"[{idx}:a]atrim=0:{d:.3f},asetpts=PTS-STARTPTS,volume='{rise}':eval=frame[bed]"
         if self.has_audio:
-            return bed + ';[0:a]aresample=48000[voice];[voice][bed]amix=inputs=2:duration=first:normalize=0:dropout_transition=0[aout]', '[aout]'
-        return bed + ';[bed]anull[aout]', '[aout]'
+            voice = voice_filter or 'aresample=48000'
+            graph = bed + f';[0:a]{voice}[voice];[voice][bed]amix=inputs=2:duration=first:normalize=0:dropout_transition=0[aout]'
+        else:
+            graph = bed + ';[bed]anull[aout]'
+        if tail_filter:
+            return graph + f';[aout]{tail_filter}[aoutmixed]', '[aoutmixed]'
+        return graph, '[aout]'
 
 
-def plan(body, data):
+def plan(body, data, source_flags=None):
     """Validate the style fields of an export request. Returns a Plan, or None when the request uses none of them."""
     template = str(body.get('template') or 'none')
     if template not in TEMPLATES:
@@ -377,6 +389,8 @@ def plan(body, data):
         raise ValueError('Upload a background image first.')
     if spec['bg_mode'] and spec['padding'] == 0 and spec['bg_mode'] != 'blur' and template == 'none':
         spec['padding'] = 6      # a background is only visible around a padded card
+    if source_flags is not None:
+        spec['source_flags'] = (float(source_flags[0]), bool(source_flags[1]))
     p = Plan(spec)
     return p if p.active else None
 

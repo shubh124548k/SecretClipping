@@ -84,6 +84,22 @@ def make_words() -> list[dict[str, object]]:
     return words
 
 
+def make_hinglish_words() -> list[dict[str, object]]:
+    """Local gaming commentary in Roman Hinglish and Devanagari code-switching."""
+    words: list[dict[str, object]] = []
+    phrases = {
+        1.0: "bhai dekho yeh gameplay shuru",
+        12.0: "लेकिन अचानक पुलिस आई",
+        25.0: "hahaha mazaak tha bro",
+        38.0: "sach mein galti thi samajh",
+    }
+    for phrase_start, phrase in phrases.items():
+        for index, text in enumerate(phrase.split()):
+            start = phrase_start + index * 0.7
+            words.append({"start": start, "end": start + 0.55, "text": text})
+    return words
+
+
 def make_audio(path: Path, seconds: float = 12.0) -> None:
     rate = 8000
     with wave.open(str(path), "wb") as handle:
@@ -105,6 +121,13 @@ class BestViralMomentsStrategy(unittest.TestCase):
         self.assertTrue(beats)
         self.assertTrue(any("tension" in beat.tags and "drama" in beat.tags for beat in beats))
         self.assertTrue(any("reaction" in beat.tags and "humour" in beat.tags for beat in beats))
+        self.assertTrue(all(beat.text and beat.end > beat.start for beat in beats))
+
+    def test_mixed_hinglish_gaming_commentary_produces_beats(self):
+        beats = viral_moment_strategy.build_beats(make_hinglish_words(), source_duration=60.0, length=20.0)
+        self.assertTrue(beats)
+        self.assertTrue(any("tension" in beat.tags or "drama" in beat.tags for beat in beats))
+        self.assertTrue(any("reaction" in beat.tags or "humour" in beat.tags for beat in beats))
         self.assertTrue(all(beat.text and beat.end > beat.start for beat in beats))
 
     def test_strategy_adds_beat_arcs_and_ranks_them_globally(self):

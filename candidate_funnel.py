@@ -36,6 +36,10 @@ FUNNEL_METHOD = "evidence_grounded_funnel-v1"
 POSITIVE_RECORD_STATUSES = frozenset({"ok", "degraded"})
 UNCERTAIN_EVENT_STATUSES = frozenset({"uncertain", "incomplete"})
 BAD_COVERAGE_STATUSES = frozenset({"unavailable", "incomplete"})
+# A short run of timed words is real evidence, but weaker than a measured
+# audio/visual record. Keep it conservative and visibly lower-confidence.
+TRANSCRIPT_SUPPORT_MIN_WORDS = 3
+TRANSCRIPT_SUPPORT_SCORE_FACTOR = 0.6
 
 Progress = Callable[[float, str], None]
 Cancel = Callable[[], bool]
@@ -440,8 +444,13 @@ class CandidateFunnel:
         score = _finite(base + 0.04 * support + 0.03 * diversity + 0.03 * continuity)
         reasons: list[str] = []
         if not positive:
-            status = "unsupported"
-            reasons.append("no positive evidence record supports this window")
+            if transcript_words >= TRANSCRIPT_SUPPORT_MIN_WORDS:
+                status = "uncertain"
+                score = _round(_finite(score) * TRANSCRIPT_SUPPORT_SCORE_FACTOR)
+                reasons.append("timed transcript words support this window; measured evidence unavailable")
+            else:
+                status = "unsupported"
+                reasons.append("no positive evidence record supports this window")
         elif not events:
             status = "uncertain"
             reasons.append("no bounded context event supports this window")
@@ -556,7 +565,10 @@ class CandidateFunnel:
             status_counts[info["status"]] = status_counts.get(info["status"], 0) + 1
             if info["status"] == "verified":
                 accepted.append(candidate)
-            elif info["status"] == "uncertain" and self.config.include_uncertain and info["positive_record_count"] > 0:
+            elif info["status"] == "uncertain" and self.config.include_uncertain and (
+                info["positive_record_count"] > 0
+                or info["transcript_word_count"] >= TRANSCRIPT_SUPPORT_MIN_WORDS
+            ):
                 accepted.append(candidate)
             else:
                 reason = info["status"]
