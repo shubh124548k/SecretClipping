@@ -1,0 +1,1641 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="color-scheme" content="light"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="SecretClipping is a local creative studio that turns long videos into clips you can review, refine and export."><title>SecretClipping Studio</title><link rel="stylesheet" href="/assets/style.css?v=20261126-facecam"></head><body>
+<aside class="sidebar"><a class="brand sc4-brand" href="/" aria-label="SecretClipping home"><span class="sc4-brand__mark" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><defs><linearGradient id="sc4MarkV" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#dce7f2"/><stop offset="1" stop-color="#aebfd0"/></linearGradient><linearGradient id="sc4MarkC" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8fbff"/><stop offset="1" stop-color="#cbd9e6"/></linearGradient></defs><path d="M24 3 42 13v22L24 45 6 35V13Z" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.62)" stroke-width="1"/><path d="M24 9 36 16v16l-12 7-12-7V16Z" fill="url(#sc4MarkV)" opacity=".92"/><path d="M24 9 36 16 24 23 12 16Z" fill="url(#sc4MarkC)"/><path d="M24 23v16l-12-7V16Z" fill="rgba(255,255,255,.20)"/><path d="M24 23 36 32l-12 7Z" fill="rgba(96,118,140,.20)"/><path d="m17 28 7-5 7 5-7 5Z" fill="#fff" opacity=".95"/></svg></span><span class="sc4-brand__copy"><b>SecretClipping</b><small>LOCAL CREATIVE STUDIO</small></span></a><button class="nav" id="back-to-welcome" type="button">✦ &nbsp; Welcome</button><div class="nav-label">WORKSPACE</div><button class="nav active" data-view="editor">◫ &nbsp; Create clips</button><button class="nav" data-view="library">▦ &nbsp; My clips <span id="library-count">0</span></button><div class="side-note">● Local by design.<p>Your machine. Your clips.<br>No clipping subscription.</p></div></aside>
+<canvas id="sc4-stage" class="sc4-stage" aria-hidden="true"></canvas>
+<main>
+<section id="welcome-view" class="sc-welcome sc3e-world" hidden aria-labelledby="welcome-title">
+  <div class="sc3e-field" aria-hidden="true">
+    <span class="sc3e-field__glow sc3e-field__glow--ice"></span>
+    <span class="sc3e-field__glow sc3e-field__glow--warm"></span>
+    <span class="sc3e-field__glow sc3e-field__glow--rose"></span>
+    <span class="sc3e-field__band"></span>
+    <span class="sc3e-field__sweep"></span>
+    <span class="sc3e-field__glint"></span>
+    <span class="sc3e-field__horizon"></span>
+  </div>
+  <div class="sc3e-shell">
+    <div class="sc3e-signature">
+      <span class="sc3e-signature__mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false">
+          <path d="M24 3 42 13v22L24 45 6 35V13Z" fill="rgba(255,255,255,.34)" stroke="rgba(82,103,124,.46)" stroke-width="1"/>
+          <path d="M24 9 36 16v16l-12 7-12-7V16Z" fill="rgba(238,246,252,.82)"/>
+          <path d="M24 9 36 16 24 23 12 16Z" fill="rgba(255,255,255,.96)"/>
+          <path d="M24 23v16l-12-7V16Z" fill="rgba(226,238,248,.48)"/>
+          <path d="M24 23 36 32l-12 7Z" fill="rgba(116,140,162,.18)"/>
+          <path d="m17 28 7-5 7 5-7 5Z" fill="#ffffff" opacity=".92"/>
+        </svg>
+      </span>
+      <span class="sc3e-signature__text"><b>SecretClipping</b><small>LOCAL CREATIVE STUDIO</small></span>
+    </div>
+
+    <div class="sc3e-hero">
+      <div class="sc3e-copy">
+        <p class="sc3e-eyebrow">A quieter way to find the moment</p>
+        <h1 id="welcome-title" class="sc3e-title">Your entire video. <em>Understood.</em> The moments that matter, discovered.</h1>
+        <p class="sc3e-lede">Understand the entire video locally, then discover the moments worth clipping.</p>
+        <div class="sc3e-actions">
+          <button id="start-creating" type="button" class="sc-btn sc-btn--primary sc-btn--lg sc-welcome__cta sc3e-cta">Start Creating <span aria-hidden="true">→</span></button>
+          <p class="sc3e-privacy"><span aria-hidden="true">◇</span> Your media stays on your device.</p>
+        </div>
+      </div>
+
+      <div class="sc3b-visual sc3e-visual" aria-hidden="true">
+        <div class="sc3e-stage">
+          <span class="sc3e-stage__aura"></span>
+          <span class="sc3e-stage__shadow"></span>
+          <span class="sc3e-stage__pedestal"></span>
+          <span class="sc3e-ring sc3e-ring--outer"></span>
+          <span class="sc3e-ring sc3e-ring--inner"></span>
+          <span class="sc3e-orb sc3e-orb--one"></span>
+          <span class="sc3e-orb sc3e-orb--two"></span>
+          <span class="sc3e-prism sc3e-prism--one"></span>
+          <span class="sc3e-prism sc3e-prism--two"></span>
+          <span class="sc3e-prism sc3e-prism--three"></span>
+          <span class="sc3e-lightline"></span>
+          <span class="sc3e-brand-monument">
+            <svg class="sc3e-brand-monument__glyph" viewBox="0 0 120 140" focusable="false">
+              <path d="M60 3 114 34v72L60 137 6 106V34Z" fill="rgba(255,255,255,.24)" stroke="rgba(93,116,137,.36)" stroke-width="1"/>
+              <path d="M60 14 104 39v62L60 126 16 101V39Z" fill="rgba(232,242,250,.38)"/>
+              <path d="M60 14 104 39 60 64 16 39Z" fill="rgba(255,255,255,.72)"/>
+              <path d="M60 64v62L16 101V39Z" fill="rgba(204,224,240,.36)"/>
+              <path d="M60 64 104 101l-44 25Z" fill="rgba(130,156,178,.20)"/>
+              <path d="M16 39 60 64l44-25M60 14v50M16 101l44-37 44 37" fill="none" stroke="rgba(255,255,255,.74)" stroke-width="1"/>
+              <path d="m46 83 14-10 14 10-14 10Z" fill="rgba(255,255,255,.88)"/>
+            </svg>
+          </span>
+          <span class="sc3e-fallback-crystal"><i></i><i></i><i></i><i></i></span>
+          <canvas id="sc3d-canvas" data-state="pending" aria-hidden="true"></canvas>
+          <span class="sc3e-stage__glint"></span>
+        </div>
+        <div class="sc3e-brand-caption">
+          <span class="sc3e-brand-caption__eyebrow">Crystal signature</span>
+          <strong class="sc3e-brand-caption__wordmark">SecretClipping</strong>
+          <span class="sc3e-brand-caption__sub">LOCAL CREATIVE STUDIO</span>
+        </div>
+        <p class="sc3e-visual-note">A moment, held in light.</p>
+      </div>
+    </div>
+
+    <section class="sc3e-editorial" aria-labelledby="sc3e-editorial-title">
+      <div class="sc3e-editorial__head">
+        <p class="sc3e-eyebrow">The craft</p>
+        <h2 id="sc3e-editorial-title">From the whole story to the frame that matters.</h2>
+        <p>Every step stays on this machine, from the first frame to the final export.</p>
+      </div>
+      <div class="sc3e-notes">
+        <article class="sc3e-note"><span class="sc3e-note__number">01</span><h3>See the source</h3><p>Review the transcript and frames before choosing a moment.</p></article>
+        <article class="sc3e-note"><span class="sc3e-note__number">02</span><h3>Find the turn</h3><p>Compare candidates and shape the boundaries around real context.</p></article>
+        <article class="sc3e-note"><span class="sc3e-note__number">03</span><h3>Time the words</h3><p>Bring in captions with word-level timing, including Hindi and Hinglish.</p></article>
+        <article class="sc3e-note"><span class="sc3e-note__number">04</span><h3>Frame the face</h3><p>Keep facecam and gameplay together in layouts made for short screens.</p></article>
+        <article class="sc3e-note"><span class="sc3e-note__number">05</span><h3>Return and refine</h3><p>Reopen a saved clip, reuse its source and words, then cut again.</p></article>
+        <article class="sc3e-note"><span class="sc3e-note__number">06</span><h3>Keep the file</h3><p>Export in the format you need and keep every finished MP4 local.</p></article>
+      </div>
+    </section>
+
+    <footer class="sc3e-footer">
+      <span class="sc3e-footer__rule" aria-hidden="true"></span>
+      <span>SecretClipping</span>
+      <span class="sc3e-footer__dot" aria-hidden="true"></span>
+      <span>Local creative studio</span>
+      <span class="sc3e-footer__privacy">Private by design</span>
+    </footer>
+  </div>
+</section>
+<script>
+/* Phase 3C Stage E — Page 1 motion lifecycle. No timers, no global state. */
+(function () {
+  var welcome = document.getElementById('welcome-view');
+  var stage = welcome && welcome.querySelector('.sc3e-stage');
+  if (!welcome || !stage) return;
+
+  var motionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  var transparencyQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-transparency: reduce)') : null;
+  var onscreen = true;
+  var observer = null;
+
+  function matches(query) { return !!(query && query.matches); }
+
+  function sync() {
+    var pause = document.hidden || !onscreen || matches(motionQuery) || matches(transparencyQuery);
+    document.body.classList.toggle('sc3e-motion-paused', pause);
+  }
+
+  function addQueryListener(query) {
+    if (!query) return;
+    if (query.addEventListener) query.addEventListener('change', sync);
+    else if (query.addListener) query.addListener(sync);
+  }
+
+  if ('IntersectionObserver' in window) {
+    observer = new IntersectionObserver(function (entries) {
+      onscreen = entries.some(function (entry) { return entry.isIntersecting; });
+      sync();
+    }, { threshold: 0.01 });
+    observer.observe(stage);
+  }
+
+  document.addEventListener('visibilitychange', sync, { passive: true });
+  window.addEventListener('pagehide', function () {
+    document.body.classList.add('sc3e-motion-paused');
+  }, { passive: true });
+  window.addEventListener('pageshow', function () {
+    onscreen = true;
+    sync();
+  }, { passive: true });
+  addQueryListener(motionQuery);
+  addQueryListener(transparencyQuery);
+  sync();
+
+  window.SecretClippingBrandMotion = {
+    get paused() { return document.body.classList.contains('sc3e-motion-paused'); },
+    get onscreen() { return onscreen; },
+    get reducedMotion() { return matches(motionQuery); },
+    get reducedTransparency() { return matches(transparencyQuery); },
+    get observed() { return !!observer; },
+    refresh: sync
+  };
+})();
+</script>
+<header><div class="eyebrow">LOCAL CREATIVE STUDIO</div><div class="top"><h1>Your video. <em>Understood in full.</em></h1><span class="sc4-header-status"><i aria-hidden="true"></i>Private workspace · ready</span></div><p>Understand the whole video locally, then find and shape the moments worth clipping.</p></header><div class="flow-map" role="note" aria-label="Workflow overview, not a progress indicator"><span class="flow-step"><i>·</i>Video input</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Clip settings</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Make</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Results</span><span class="flow-arrow" aria-hidden="true">→</span><span class="flow-step"><i>·</i>Preview / edit / export</span></div><div class="update-bar" id="update-bar" hidden><span id="update-text"></span><span class="update-actions"><button class="primary" id="update-now" type="button">Update now</button><button class="secondary" id="update-cancel" type="button" hidden>Cancel</button><label class="check"><input id="update-auto" type="checkbox" checked> Update automatically when idle</label></span></div><section id="editor-view">
+<section class="panel import-panel"><div class="section-head"><h2><span class="step">01</span> Bring your video</h2><label class="upload">↑ Upload video<input id="file" type="file" accept="video/*" hidden></label></div><div class="url-row"><input id="url" type="url" placeholder="Paste a YouTube, Twitch or Kick replay link"><label class="srcq-inline" title="How sharp the video downloaded from YouTube is. 1080p is the default; choose 4K for the sharpest source (slower, much more disk)."><span>Download quality</span><select id="srcq"><option value="1080" selected>1080p (default)</option><option value="2160">4K (slower, big file)</option><option value="1440">1440p</option><option value="720">720p (fastest)</option><option value="480">480p (saves data)</option><option value="360">360p (lowest data)</option></select></label><button class="primary" id="link">Get preview ↗</button><button class="primary make" id="make">⚡ Make clips</button></div><div class="make-row"><span class="muted">Make clips = one click: download → AI picks best moments → captioned 9:16 clips. Uses the Clips / length / layout / caption style below.</span></div><div id="make-results" hidden><div class="progress-track"><div id="make-progress"></div></div><b id="make-status"></b><div id="make-grid" class="make-grid"></div></div><section id="sc6-processing" class="panel sc6-processing" hidden aria-label="Video understanding progress"><div class="sc6-visual" aria-hidden="true"><div class="sc6-orbit"></div><div class="sc6-orbit sc6-orbit--inner"></div><div class="sc6-crystal"></div><div class="sc6-idle-note">OBSERVING REAL BACKEND STATE</div></div><div class="sc6-body"><div class="sc6-head"><h3 class="sc6-title">Understanding the whole source</h3><span class="sc6-state" id="sc6-state">Idle</span></div><p class="sc6-current" id="sc6-current" role="status">Waiting for a real processing update.</p><div class="sc6-progress sc6-progress--indeterminate" id="sc6-progress"><div class="sc6-progress__fill" id="sc6-progress-fill"></div></div><p class="sc6-progress-label" id="sc6-progress-label">No processing task is running.</p><div class="sc6-subhead">Observed stages</div><ul class="sc6-stages" id="sc6-stages"></ul><div class="sc6-coverage" id="sc6-coverage" hidden><div class="sc6-subhead">Timeline coverage</div><div class="sc6-coverage__track"><div class="sc6-coverage__fill" id="sc6-coverage-fill"></div></div><div class="sc6-coverage__label" id="sc6-coverage-label"></div></div><div class="sc6-metrics" id="sc6-metrics" hidden></div><div class="sc6-error" id="sc6-error" role="alert" hidden></div><div class="sc6-complete" id="sc6-complete" hidden><span id="sc6-complete-text"></span><button class="sc6-view" id="sc6-view" type="button">View clips ↓</button></div></div></section><div class="import-note" id="link-status" role="status">Frames arrive first. Select your areas while the full source downloads.</div><div class="progress-track" hidden id="progress-wrap"><div id="progress"></div></div><div id="frames" class="frames"></div><label class="toggle" style="margin-top:12px"><input id="auto-analyze" type="checkbox" checked> Find highlights automatically when the source is ready</label></section><details class="panel" id="queue-panel"><summary><b>Processing queue</b> · save batches for later</summary><p class="muted">Queue video links, pause waiting work, or retry an interrupted job. Running work is kept safe.</p><label>Video links, one per line<textarea id="queue-urls" rows="3" placeholder="https://www.youtube.com/watch?v=..."></textarea></label><div class="controls"><label>Start after (optional)<input id="queue-time" type="datetime-local"></label><button class="secondary" id="queue-add">Add videos to queue</button><button id="queue-pause">Pause queue</button><button id="queue-refresh">Refresh queue</button></div><div id="queue-list"></div></details>
+<details class="panel" id="ai-panel"><summary><b>🤖 Long stream? Let a free chatbot pick the moments</b> <span class="pill">NEW</span></summary>
+<p class="muted">A chatbot given a 9-hour transcript only really reads the start. So: split the transcript into small parts, paste each part into any free chatbot (Gemini, ChatGPT, Claude…), paste its answers back here, and SecretClipping downloads only those sections and makes the clips. Needs a YouTube video with captions. Nothing is sent anywhere by SecretClipping.</p>
+<div class="url-row"><input id="ai-url" type="text" placeholder="YouTube video link (a finished stream or video)"><button class="primary" id="ai-split">1 · Split into parts</button></div>
+<div class="controls"><label>Parts (blank = automatic)<input id="ai-parts" type="number" min="1" max="40" placeholder="auto"></label><label>Moments per part<input id="ai-per" type="number" min="1" max="10" value="3"></label></div>
+<div class="muted" id="ai-status"></div>
+<div id="ai-list"></div>
+<h3 style="margin-top:16px">2 · Paste the chatbot answers (all parts together is fine)</h3>
+<textarea id="ai-answers" rows="6" placeholder='[{"start":"00:12:30","end":"00:13:10","title":"Plane crash","hook":"bhai plane gir gaya"}] … or lines like 12:30-13:10 Plane crash'></textarea>
+<div class="controls"><button class="secondary" id="ai-read">Read the answers</button><button class="primary" id="ai-make" disabled>3 · Make clips from these moments</button></div>
+<div id="ai-moments"></div></details>
+<section class="panel creators-panel"><div class="section-head"><h2>👥 Creators <span class="pill">NEW</span></h2><span class="muted">add a streamer once, clips start by themselves when they go live</span></div><div class="url-row"><input id="creator-url" type="text" placeholder="Twitch name (kaicenat) or Twitch / YouTube channel link (youtube.com/@name)"><button class="primary" id="creator-add">+ Add creator</button></div><div class="import-note">SecretClipping checks every minute. When a creator on your list goes live, it records the stream and clips the chat spikes with the layout, facecam boxes and caption style you had selected when you added them (press “Use my current layout” to change it later). One stream at a time. Keep SecretClipping open; unattended recordings stop after 3 hours (a new one starts if they are still live), and the big recording file is deleted after the clips are cut.</div><div id="creator-note" class="muted"></div><div id="creator-list"></div></section>
+<section class="panel live-panel"><div class="section-head"><h2>⚡ Live clipping <span class="pill">NEW</span></h2><span class="muted">clips while the stream is on</span></div><div class="url-row"><input id="live-url" type="text" placeholder="Twitch channel link or YouTube Live link"><button class="primary" id="live-start">● Start live clipping</button></div><div class="import-note">Records the stream, watches chat speed and cuts a clip around every chat spike (starting ~24 s before it). Uses your layout, facecam boxes, caption style and language from the steps below. Works only while the stream is live.</div><div id="live-box" hidden><div class="live-stats" id="live-stats"></div><div class="live-actions"><button class="secondary" id="live-now">✂ Clip the last 30 s now</button><button class="secondary" id="live-stop">■ Stop</button></div><div id="live-grid" class="make-grid"></div></div></section>
+<section class="panel"><div class="section-head"><h2><span class="step">02</span> Make it your format</h2><span class="muted">9:16 · 1080 × 1920</span></div><div class="controls"><label>Caption accuracy<select id="accurate"><option value="fast" selected>YouTube captions (default)</option><option value="best">Best Hindi: large-v3 (slow)</option></select></label><label>Mode<select id="mode"><option value="fast">⚡ Fast (~2-3 min)</option><option value="deep">🔬 Deep (slower, smarter)</option><option value="strong" selected>★ Strong (full coverage, evidence-first)</option></select></label><label>Clips<input id="count" type="number" min="1" max="12" value="4"></label><label>Min length (s)<input id="minlen" type="number" min="5" max="120" value="30"></label><label>Max length (s)<input id="length" type="number" min="10" max="180" value="60"></label><button class="secondary" id="analyze">✦ Find highlights</button><span class="muted">Movement + audio activity.<br>Review each candidate.</span></div><div class="controls output-controls"><label>Output format<select id="aspect"><option value="vertical">9:16 · Shorts / Reels</option><option value="square">1:1 · Square</option><option value="portrait">4:5 · Feed</option><option value="threefour">3:4 · Portrait</option><option value="landscape">16:9 · YouTube</option></select></label><label>Resolution<select id="resolution"><option value="720">720</option><option value="1080" selected>1080</option><option value="2160">2160 · 4K</option></select></label><label>Frame rate<select id="fps"><option value="0">Keep original</option><option value="24">24 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></label></div><div class="layout-grid" id="layouts"><button class="choice active" data-layout="stack"><span class="mini stack-mini"><i></i><i></i></span><b>Face + gameplay</b><small>Choose both areas</small></button><button class="choice" data-layout="blur"><span class="mini blur-mini"><i></i></span><b>Blurred fill</b><small>Keep the wider frame</small></button><button class="choice" data-layout="fill"><span class="mini fill-mini"><i></i></span><b>Fill screen</b><small>Bold centre crop</small></button><button class="choice" data-layout="game"><span class="mini game-mini"><i></i></span><b>Gameplay only</b><small>Use your selected area</small></button></div><div class="preset-row"><b>Facecam position</b><button class="chip" data-preset="tl">↖ Top-left</button><button class="chip" data-preset="tr">↗ Top-right</button><button class="chip" data-preset="bl">↙ Bottom-left</button><button class="chip" data-preset="br">↘ Bottom-right</button><button class="chip" data-preset="bc">⬇ Bottom-centre</button><button class="chip" data-preset="none">No facecam</button><span class="muted" id="preset-note">Pick one, or draw the boxes yourself in step 03.</span></div></section>
+<section class="panel"><div class="section-head"><h2><span class="step">03</span> Frame your moment</h2><span class="pill" id="source-mode">NO SOURCE YET</span></div><div class="candidate-row"><select id="recent"><option>No highlights yet</option></select><button id="import">Open highlight</button></div><div class="workspace"><div class="source-side"><div class="toolbar"><button id="cam" class="active">▣ Facecam area</button><button id="game">▣ Gameplay area</button><button id="save">Save layout</button><button id="load">Load layout</button></div><div class="side-head"><b>Source frame</b><small>Draw the facecam and gameplay boxes</small></div><div class="canvas-wrap"><canvas id="source" width="960" height="540"></canvas><div id="empty-source">Your preview frames appear here.<small>Draw the facecam and gameplay boxes directly on a frame.</small></div></div><details class="cam-look" id="cam-look"><summary><b>Facecam look</b> <small>contrast, brightness, colour, clarity (facecam only)</small></summary><div class="controls"><label>Contrast <output id="cam-contrast-o">1.00</output><input id="cam-contrast" type="range" min="0.5" max="2" step="0.05" value="1"></label><label>Brightness <output id="cam-brightness-o">0.00</output><input id="cam-brightness" type="range" min="-0.3" max="0.3" step="0.02" value="0"></label><label>Colour <output id="cam-saturation-o">1.00</output><input id="cam-saturation" type="range" min="0" max="2" step="0.05" value="1"></label><label>Clarity <output id="cam-clarity-o">0.00</output><input id="cam-clarity" type="range" min="0" max="1.5" step="0.05" value="0"></label><button class="secondary" id="cam-reset" type="button">Reset</button></div></details><div class="player-card"><div class="player-head"><b>Source player</b><small>Play, then set Start / End below</small></div><video id="video" controls preload="metadata"></video><div class="range-row"><label>Start / sec<input id="start" type="number" value="0" min="0" step=".1"></label><label>End / sec<input id="end" type="number" value="30" min="0" step=".1"></label><label id="height-control">Face size <span id="height-value">32%</span><input id="top" type="range" min="20" max="50" value="32"></label></div></div></div><aside class="preview-side"><div class="eyebrow">YOUR VERTICAL CUT</div><canvas id="preview" width="540" height="960"></canvas><small>Layout + caption style preview</small><label class="toggle"><input id="safe-zones" type="checkbox"> Show platform safe zones</label></aside></div></section>
+<section class="panel"><div class="section-head"><h2><span class="step">04</span> Give it a voice</h2><label class="toggle"><input id="captions" type="checkbox" checked> Burn in subtitles</label></div><div class="caption-styles"><button class="caption-choice active pulse" data-style="pulse"><span>THIS IS <strong>WILD</strong></span><b>Pulse Motion</b><small>Soft pop, cyan glow</small></button><button class="caption-choice flow" data-style="flow"><span>This is <strong>wild</strong>.</span><b>Flow</b><small>Gentle reveal, clean lines</small></button><button class="caption-choice depth" data-style="depth"><span>THIS IS <strong>WILD</strong></span><b>Depth Strike</b><small>Layered shadow, gold punch</small></button><button class="caption-choice wave" data-style="wave"><span>THIS IS <strong>WILD</strong></span><b>Sync Wave</b><small>Word-by-word blue wave</small></button><button class="caption-choice cinematic" data-style="cinematic"><span>This is <strong>wild</strong>.</span><b>Cinematic Motion</b><small>Balanced two-line reveal</small></button></div><div class="controls"><label>Spoken language<select id="language"><option value="">Auto (Hindi → Hinglish)</option><option value="hinglish">Hinglish (Hindi in English letters)</option><option value="hi">हिंदी (Devanagari)</option><option value="en">English</option><optgroup label="More languages (captions use your installed fonts)"><option value="ur">Urdu · اردو</option><option value="bn">Bengali · বাংলা</option><option value="ta">Tamil · தமிழ்</option><option value="te">Telugu · తెలుగు</option><option value="mr">Marathi · मराठी</option><option value="gu">Gujarati · ગુજરાતી</option><option value="kn">Kannada · ಕನ್ನಡ</option><option value="ml">Malayalam · മലയാളം</option><option value="pa">Punjabi · ਪੰਜਾਬੀ</option><option value="ne">Nepali · नेपाली</option><option value="si">Sinhala · සිංහල</option><option value="ar">Arabic · العربية</option><option value="fa">Persian · فارسی</option><option value="he">Hebrew · עברית</option><option value="tr">Turkish · Türkçe</option><option value="ru">Russian · Русский</option><option value="uk">Ukrainian · Українська</option><option value="pl">Polish · Polski</option><option value="cs">Czech · Čeština</option><option value="sk">Slovak · Slovenčina</option><option value="hu">Hungarian · Magyar</option><option value="ro">Romanian · Română</option><option value="bg">Bulgarian · Български</option><option value="sr">Serbian · Српски</option><option value="hr">Croatian · Hrvatski</option><option value="el">Greek · Ελληνικά</option><option value="de">German · Deutsch</option><option value="fr">French · Français</option><option value="es">Spanish · Español</option><option value="pt">Portuguese · Português</option><option value="it">Italian · Italiano</option><option value="nl">Dutch · Nederlands</option><option value="ca">Catalan · Català</option><option value="sv">Swedish · Svenska</option><option value="da">Danish · Dansk</option><option value="no">Norwegian · Norsk</option><option value="fi">Finnish · Suomi</option><option value="is">Icelandic · Íslenska</option><option value="id">Indonesian · Bahasa Indonesia</option><option value="ms">Malay · Bahasa Melayu</option><option value="tl">Filipino · Tagalog</option><option value="vi">Vietnamese · Tiếng Việt</option><option value="th">Thai · ไทย</option><option value="zh">Chinese · 中文</option><option value="ja">Japanese · 日本語</option><option value="ko">Korean · 한국어</option><option value="sw">Swahili · Kiswahili</option><option value="af">Afrikaans · Afrikaans</option><option value="am">Amharic · አማርኛ</option><option value="az">Azerbaijani · Azərbaycan</option></optgroup></select></label><label>Caption height<input id="caption-y" type="range" min="500" max="1750" value="1450"></label><button id="transcribe" class="secondary">Generate subtitles</button></div><p class="muted">Transcribes your selected time range locally. First use downloads a speech model. Check names and Hindi / English words before posting.</p><label class="toggle"><input id="timing-editor" type="checkbox"> Edit word timings</label><div class="controls"><label>Shift captions (seconds)<input id="caption-shift" type="number" step="0.1" value="0.5"></label><button id="shift-captions">Shift all words</button></div><div id="words" class="word-editor"></div><div class="copy-grid"><label>Opening hook / optional<input id="hook" placeholder="Add your own opening line" maxlength="65"></label><label>Clip title<input id="clip-title" placeholder="Give this clip a name"></label></div><label>Post caption<textarea id="post-caption" rows="2" placeholder="Generate subtitles to draft a caption, then edit it in your voice."></textarea></label></section>
+<section class="panel" id="style-panel"><div class="section-head"><h2><span class="step">05</span> Style &amp; extras</h2><span class="pill">NEW</span></div>
+<p class="muted">Optional. Wrap the clip in a post card, add a padded card on a background, a logo, a credit line, an outro ribbon and a music bed. These apply to Make clips, single exports and “Edit saved clips”.</p>
+<div class="controls">
+<label>Template<select id="st-template"><option value="none">None (use the layout above)</option><option value="x_light">X post · light</option><option value="x_dark">X post · dark</option><option value="tiktok_hook">TikTok hook</option><option value="breaking_news">Breaking news</option></select></label>
+<label>Name on the card<input id="st-tpl-name" type="text" maxlength="28" placeholder="Your Name"></label>
+<label>@handle<input id="st-tpl-handle" type="text" maxlength="28" placeholder="yourhandle"></label>
+</div>
+<div class="controls">
+<label>Background<select id="st-bg-mode"><option value="none">None</option><option value="blur">Blurred copy</option><option value="color">Colour</option><option value="gradient">Gradient</option><option value="image">My image</option></select></label>
+<label>Colour<input id="st-bg-color" type="color" value="#0b0912"></label>
+<label>Colour 2<input id="st-bg-color2" type="color" value="#ff4ba5"></label>
+<label><span>Padding <output id="st-padding-o">0</output>%</span><input id="st-padding" type="range" min="0" max="25" value="0"></label>
+<label><span>Rounded corners <output id="st-radius-o">0</output></span><input id="st-radius" type="range" min="0" max="80" value="0"></label>
+<label><span>Dim image <output id="st-dim-o">25</output>%</span><input id="st-bg-dim" type="range" min="0" max="90" value="25"></label>
+<label class="upload">↑ Background image<input id="st-bg-file" type="file" accept="image/*" hidden></label><span class="muted" id="st-bg-name"></span>
+</div>
+<div class="controls">
+<label class="upload">↑ Logo / watermark<input id="st-wm-file" type="file" accept="image/*" hidden></label><span class="muted" id="st-wm-name">no logo</span>
+<label>Position<select id="st-wm-pos"><option value="tr">Top-right</option><option value="tl">Top-left</option><option value="br">Bottom-right</option><option value="bl">Bottom-left</option></select></label>
+<label><span>Size <output id="st-wm-size-o">16</output>%</span><input id="st-wm-size" type="range" min="5" max="40" value="16"></label>
+<label><span>Opacity <output id="st-wm-op-o">85</output>%</span><input id="st-wm-opacity" type="range" min="10" max="100" value="85"></label>
+</div>
+<div class="controls">
+<label>Credit line<input id="st-credit" type="text" maxlength="60" placeholder="Clip: Channel name"></label>
+<label class="check"><input id="st-credit-auto" type="checkbox"> Use the video’s channel name</label>
+<label>Outro ribbon<input id="st-outro" type="text" maxlength="40" placeholder="FOLLOW @yourhandle"></label>
+<label>Outro seconds<input id="st-outro-sec" type="number" min="1.5" max="8" step=".5" value="3"></label>
+</div>
+<div class="controls">
+<label class="upload">↑ Music track<input id="st-music-file" type="file" accept="audio/*" hidden></label><span class="muted" id="st-music-name">no music</span>
+<label><span>Volume <output id="st-mv-o">15</output>%</span><input id="st-music-vol" type="range" min="0" max="100" value="15"></label>
+<label><span>Peak volume <output id="st-mp-o">85</output>%</span><input id="st-music-peak" type="range" min="0" max="100" value="85"></label>
+<label>Riser seconds<input id="st-music-riser" type="number" min="1" max="15" step="1" value="4"></label>
+</div>
+<div class="import-note">The music sits low under the voice, then rises to its peak volume in the last seconds. Your logo, music and image stay on this computer.</div>
+<div class="controls"><button class="secondary" id="st-reset">Reset all style options</button></div></section>
+<section class="panel" id="saved-edit" hidden><h2>Edit saved clips</h2><h3 style="margin-top:18px">Speaker position &amp; shape · 11 layouts</h3><div id="edit-layouts" class="layout-grid"></div><label>Speaker size<input id="edit-top" type="range" min="20" max="50" value="32"></label><p class="muted">Reuse the saved video, selected moments and subtitle timings. Only the final MP4 is exported again. <b>To cut the clip shorter</b> (for example to remove a spoken part), change <b>Start / End</b> above and press <b>Only this clip</b>; the subtitles move with the cut. Each clip keeps its own transcript.</p><div class="controls" style="margin-top:14px"><button class="primary" id="apply-video">Apply to all clips of this video</button><button class="secondary" id="apply-one">Only this clip</button><button id="download-bundle">Download video’s clips ZIP</button><a id="bundle-link" hidden download>Download ZIP</a></div></section><section class="export-bar"><div><b id="status" role="status">Add a video to begin.</b><p id="detail">Your exports stay on this computer and appear in My clips.</p></div><button id="batch">Export video highlights</button><button class="primary" id="export">Export clip ↗</button><a id="download" class="download" hidden download="neoncut-clip.mp4">↓ Download MP4</a><a id="srt" hidden>↓ Subtitles SRT</a><a id="vtt" hidden>↓ WebVTT</a></section></section>
+<section id="library-view" hidden><section class="library-heading"><h2>Your clips, <em>ready to go.</em></h2><button id="refresh-library">Refresh library</button></section><p class="muted">Finished exports stay in the studio's data folder. Download an MP4 to keep or share it.</p><div id="library" class="library-grid"></div></section><footer class="sc4-footer"><span class="sc4-footer__mark" aria-hidden="true"></span><span>SecretClipping · Local creative studio</span><span class="sc4-footer__divider" aria-hidden="true"></span><span>Review the moment. Keep your own work in view.</span><span class="sc4-footer__status">LOCAL · PRIVATE · READY</span></footer></main><script src="/assets/app.js?v=20261126-facecam"></script>
+<script src="/assets/extras.js?v=20261126-facecam"></script><script src="/assets/transcripts.js?v=20261126-facecam"></script><script src="/assets/vision.js?v=20261126-facecam"></script><script src="/assets/report.js?v=20261126-facecam"></script>
+<script>
+/* Phase 5 — additive guided video-creation workflow.
+   Does not move, rename, hide or rewire any existing control. The guide only
+   navigates to real controls and reflects their current values truthfully. */
+(() => {
+  'use strict';
+  if (document.getElementById('sc5-guide')) return;
+
+  const byId = id => document.getElementById(id);
+  const query = sel => document.querySelector(sel);
+  const reduced = () => {
+    try { return !!window.matchMedia('(prefers-reduced-motion: reduce)').matches; }
+    catch (_) { return false; }
+  };
+
+  const guideSteps = [
+    { id: 'source', num: '01', label: 'Add your video', hint: 'Upload or paste a link', target: () => query('.import-panel') },
+    { id: 'validate', num: '02', label: 'Validate source', hint: 'Frames, quality, status', target: () => byId('link-status') || query('.import-panel') },
+    { id: 'clips', num: '03', label: 'Clip preferences', hint: 'Count, length, discovery', target: () => byId('count') || query('.import-panel') },
+    { id: 'format', num: '04', label: 'Format & layout', hint: 'Aspect, quality, framing', target: () => byId('aspect') || byId('layouts') },
+    { id: 'captions', num: '05', label: 'Captions', hint: 'Language, style, timing', target: () => byId('captions') || query('.caption-styles') },
+    { id: 'review', num: '06', label: 'Review settings', hint: 'Live, truthful summary', target: () => byId('sc5-review') },
+    { id: 'create', num: '07', label: 'Create clips', hint: 'Existing Make flow', target: () => byId('make') },
+  ];
+
+  const review = document.createElement('section');
+  review.className = 'panel sc5-review';
+  review.id = 'sc5-review';
+  review.dataset.sc5Step = 'review';
+  review.innerHTML =
+    '<div class="section-head"><h2><span class="step">06</span> Review before creating</h2>' +
+    '<span class="pill">LIVE SETTINGS</span></div>' +
+    '<p class="muted">This summary reads the controls above. It does not start processing.</p>' +
+    '<div class="sc5-review__body"><dl class="sc5-review__grid" id="sc5-review-grid"></dl>' +
+    '<div class="sc5-review__side"><div class="sc5-format-preview" id="sc5-format-preview" aria-hidden="true"><span></span><span></span></div>' +
+    '<small id="sc5-format-caption">Current output shape</small></div></div>' +
+    '<div class="sc5-review__actions"><button class="secondary" id="sc5-go-make" type="button" title="Scroll to the existing Make clips button. Nothing is started here.">Continue to Make clips</button>' +
+    '<span class="muted">Make clips uses the existing local pipeline.</span></div>';
+
+  const stylePanel = byId('style-panel');
+  if (stylePanel && stylePanel.parentNode) stylePanel.after(review);
+
+  const nav = document.createElement('nav');
+  nav.className = 'sc5-guide';
+  nav.id = 'sc5-guide';
+  nav.setAttribute('aria-label', 'Guided video creation steps');
+  nav.innerHTML = '<div class="sc5-guide__head"><b>Guided creation</b><span>Seven steps · your settings stay selected</span></div>' +
+    '<div class="sc5-guide__bar" aria-hidden="true"></div><ol class="sc5-guide__steps"></ol>';
+  const list = nav.querySelector('.sc5-guide__steps');
+  guideSteps.forEach((step, index) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sc5-guide__step';
+    button.dataset.sc5StepButton = step.id;
+    button.innerHTML = '<span class="sc5-guide__num">' + step.num + '</span>' +
+      '<span class="sc5-guide__text"><b>' + step.label + '</b><small>' + step.hint + '</small></span>';
+    button.addEventListener('click', () => {
+      const target = step.target();
+      if (!target) return;
+      setActive(index);
+      try {
+        target.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'center' });
+      } catch (_) {
+        target.scrollIntoView();
+      }
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      try { target.focus({ preventScroll: true }); }
+      catch (_) { try { target.focus(); } catch (_e) {} }
+    });
+    li.appendChild(button);
+    list.appendChild(li);
+  });
+  const flowMap = query('.flow-map');
+  if (flowMap && flowMap.parentNode) flowMap.after(nav);
+  else if (query('main')) query('main').prepend(nav);
+
+  const buttons = Array.from(nav.querySelectorAll('.sc5-guide__step'));
+  function setActive(index) {
+    nav.style.setProperty('--sc5-progress', String((index + 1) / guideSteps.length));
+    buttons.forEach((button, i) => {
+      const active = i === index;
+      button.classList.toggle('active', active);
+      if (active) button.setAttribute('aria-current', 'step');
+      else button.removeAttribute('aria-current');
+    });
+    if (window.SecretClippingPhase5Guide) window.SecretClippingPhase5Guide.active = index;
+  }
+  setActive(0);
+
+  const mark = (el, step, sub) => {
+    if (!el) return;
+    el.dataset.sc5Step = step;
+    if (sub) el.dataset.sc5Substep = sub;
+  };
+  mark(query('.import-panel'), 'source');
+  mark(byId('link-status'), 'validate');
+  mark(byId('count'), 'clips');
+  mark(byId('aspect'), 'format');
+  mark(byId('layouts'), 'frame');
+  mark(byId('captions'), 'captions');
+  mark(byId('make'), 'create');
+
+  const grid = byId('sc5-review-grid');
+  const preview = byId('sc5-format-preview');
+  const previewCaption = byId('sc5-format-caption');
+  const shape = { vertical: '9 / 16', square: '1 / 1', portrait: '4 / 5', threefour: '3 / 4', landscape: '16 / 9' };
+
+  const textOf = el => el ? String(el.value != null ? el.value : el.textContent || '').trim() : '';
+  const selectedLabel = id => {
+    const el = byId(id);
+    if (!el || !el.selectedOptions || !el.selectedOptions[0]) return '';
+    return el.selectedOptions[0].textContent.trim();
+  };
+  const activeLabel = selector => {
+    const el = query(selector);
+    if (!el) return '';
+    const label = el.querySelector('b') || el.querySelector('strong') || el;
+    return (label.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+
+  const prettyBytes = bytes => {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let value = bytes;
+    let unit = 0;
+    while (value >= 1024 && unit < units.length - 1) { value /= 1024; unit += 1; }
+    return (value >= 10 || unit === 0 ? Math.round(value) : value.toFixed(1)) + ' ' + units[unit];
+  };
+
+  function updateReview() {
+    if (!grid) return;
+    const file = byId('file') && byId('file').files && byId('file').files[0];
+    const url = textOf(byId('url'));
+    const source = file ? file.name : (url || textOf(byId('source-mode')) || 'No source selected');
+    const duration = byId('video') && Number.isFinite(byId('video').duration) && byId('video').duration > 0
+      ? Math.round(byId('video').duration) + ' s' : 'Available after preview';
+    const caps = byId('captions');
+    const rows = [
+      ['Source', source],
+      ['Source type', file ? 'Local file' : (url ? 'Supported link' : 'Not set yet')],
+      ['Source duration', duration],
+    ];
+    if (file && file.size) rows.push(['File size', prettyBytes(file.size)]);
+    if (url) rows.push(['Download quality', selectedLabel('srcq') || '1080p (default)']);
+    rows.push(
+      ['Clips', textOf(byId('count')) || '4'],
+      ['Clip length', (textOf(byId('minlen')) || '30') + '–' + (textOf(byId('length')) || '60') + ' s'],
+      ['Moment discovery', selectedLabel('mode') || 'Strong'],
+      ['Output format', selectedLabel('aspect') || '9:16 · Shorts / Reels'],
+      ['Resolution', selectedLabel('resolution') || '1080'],
+      ['Frame rate', selectedLabel('fps') || 'Keep original'],
+      ['Layout', activeLabel('#layouts .choice.active') || 'Face + gameplay'],
+      ['Subtitles', caps && caps.checked ? 'Burned in' : 'Off'],
+      ['Language', selectedLabel('language') || 'Auto (Hindi → Hinglish)'],
+      ['Caption style', activeLabel('.caption-styles .caption-choice.active') || 'Pulse Motion'],
+      ['Caption accuracy', selectedLabel('accurate') || 'YouTube captions (default)'],
+    );
+    const focus = textOf(byId('focus-brief'));
+    if (focus) rows.push(['Topic focus', focus]);
+    const camAuto = byId('cam-auto');
+    if (camAuto) rows.push(['Auto facecam', camAuto.checked ? 'On' : 'Off']);
+    const frag = document.createDocumentFragment();
+    while (grid.firstChild) grid.removeChild(grid.firstChild);
+    rows.forEach(([key, value]) => {
+      const dt = document.createElement('dt');
+      const dd = document.createElement('dd');
+      dt.textContent = key;
+      dd.textContent = value;
+      frag.appendChild(dt);
+      frag.appendChild(dd);
+    });
+    grid.appendChild(frag);
+    const aspect = byId('aspect') ? byId('aspect').value : 'vertical';
+    if (preview) {
+      preview.style.aspectRatio = shape[aspect] || '9 / 16';
+      const layout = query('#layouts .choice.active[data-layout]') || query('[data-layout].active');
+      if (layout) preview.dataset.layout = layout.dataset.layout;
+      const style = query('.caption-styles .caption-choice.active[data-style]');
+      if (style) preview.dataset.style = style.dataset.style;
+    }
+    if (previewCaption) previewCaption.textContent = selectedLabel('aspect') || 'Current output shape';
+  }
+  updateReview();
+
+  const watched = ['url', 'file', 'source-mode', 'srcq', 'count', 'minlen', 'length', 'mode',
+    'accurate', 'aspect', 'resolution', 'fps', 'captions', 'language', 'video', 'focus-brief', 'cam-auto'];
+  watched.forEach(id => {
+    const el = byId(id);
+    if (!el) return;
+    el.addEventListener('input', updateReview);
+    el.addEventListener('change', updateReview);
+  });
+  document.addEventListener('click', event => {
+    if (event.target && event.target.closest && event.target.closest('[data-layout], [data-style]')) updateReview();
+  });
+  document.addEventListener('change', event => {
+    if (event.target && event.target.id && event.target.id.indexOf('st-') !== 0) updateReview();
+  });
+
+  const goMake = byId('sc5-go-make');
+  if (goMake) goMake.addEventListener('click', () => {
+    const make = byId('make');
+    if (!make) return;
+    setActive(6);
+    try {
+      const rect = make.getBoundingClientRect();
+      const target = Math.max(0, rect.top + window.scrollY - window.innerHeight / 2);
+      const root = document.documentElement;
+      const previous = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, target);
+      root.style.scrollBehavior = previous;
+    } catch (_) {
+      try { make.scrollIntoView({ block: 'center' }); } catch (_e) {}
+    }
+    try { make.focus({ preventScroll: true }); }
+    catch (_) { try { make.focus(); } catch (_e) {} }
+  });
+
+  window.SecretClippingPhase5Guide = {
+    state: 'ready',
+    steps: guideSteps.map(s => s.id),
+    active: 0,
+    update: updateReview,
+  };
+})();
+</script>
+<script>
+/* Phase 6 — additive understanding and processing experience.
+   Observation only: no job is started, cancelled, retried, moved or rewired here. */
+(() => {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const panel = byId('sc6-processing');
+  if (!panel) return;
+
+  const el = {
+    state: byId('sc6-state'),
+    current: byId('sc6-current'),
+    progress: byId('sc6-progress'),
+    progressFill: byId('sc6-progress-fill'),
+    progressLabel: byId('sc6-progress-label'),
+    stages: byId('sc6-stages'),
+    coverage: byId('sc6-coverage'),
+    coverageFill: byId('sc6-coverage-fill'),
+    coverageLabel: byId('sc6-coverage-label'),
+    metrics: byId('sc6-metrics'),
+    error: byId('sc6-error'),
+    complete: byId('sc6-complete'),
+    completeText: byId('sc6-complete-text'),
+    view: byId('sc6-view'),
+  };
+
+  const state = {
+    kind: null,
+    job: null,
+    status: 'idle',
+    stage: '',
+    progress: null,
+    exactProgress: false,
+    stages: [],
+    coverage: null,
+    candidateCount: null,
+    chunk: null,
+    retry: null,
+    diagnostics: [],
+    error: '',
+    clips: null,
+    elapsed: null,
+  };
+
+  const asText = value => value == null ? '' : String(value);
+  const isFiniteNumber = value => typeof value === 'number' && Number.isFinite(value);
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const squeeze = value => asText(value).replace(/\s+/g, ' ').trim();
+
+  function formatSeconds(value) {
+    if (!isFiniteNumber(value) || value < 0) return '';
+    if (value < 60) return value.toFixed(1) + 's';
+    const minutes = Math.floor(value / 60);
+    const seconds = Math.floor(value % 60);
+    return minutes + 'm ' + String(seconds).padStart(2, '0') + 's';
+  }
+
+  function reset(kind) {
+    state.kind = kind;
+    state.job = null;
+    state.status = 'idle';
+    state.stage = '';
+    state.progress = null;
+    state.exactProgress = false;
+    state.stages = [];
+    state.coverage = null;
+    state.candidateCount = null;
+    state.chunk = null;
+    state.retry = null;
+    state.diagnostics = [];
+    state.error = '';
+    state.clips = null;
+    state.elapsed = null;
+  }
+
+  function reveal() {
+    if (panel.hidden) panel.hidden = false;
+  }
+
+  function addStage(value) {
+    const stage = squeeze(value).replace(/\s*·\s*\d+(?:\.\d+)?%\s*$/, '');
+    if (!stage) return;
+    if (state.stages[state.stages.length - 1] === stage) return;
+    state.stages.push(stage);
+    if (state.stages.length > 14) state.stages.shift();
+  }
+
+  function renderStages() {
+    if (!el.stages) return;
+    el.stages.replaceChildren();
+    if (!state.stages.length) {
+      const item = document.createElement('li');
+      item.className = 'sc6-stage';
+      item.textContent = 'No backend stage reported yet.';
+      el.stages.append(item);
+      return;
+    }
+    state.stages.forEach((stage, index) => {
+      const item = document.createElement('li');
+      const current = index === state.stages.length - 1 && state.status !== 'error' && state.status !== 'done';
+      item.className = 'sc6-stage' + (current ? ' is-current' : ' is-done');
+      const text = document.createElement('span');
+      text.className = 'sc6-stage__text';
+      text.textContent = stage;
+      const label = document.createElement('span');
+      label.className = 'sc6-stage__state';
+      label.textContent = current ? 'Current' : 'Seen';
+      item.append(text, label);
+      el.stages.append(item);
+    });
+  }
+
+  function renderMetrics() {
+    if (!el.metrics) return;
+    const parts = [];
+    if (isFiniteNumber(state.candidateCount)) parts.push(state.candidateCount + ' candidates');
+    if (state.chunk && isFiniteNumber(state.chunk.processed) && isFiniteNumber(state.chunk.planned)) {
+      parts.push('Timeline chunks ' + state.chunk.processed + '/' + state.chunk.planned);
+    }
+    if (state.retry && isFiniteNumber(state.retry.failed)) {
+      parts.push('Failed retries ' + state.retry.failed);
+    }
+    if (Array.isArray(state.diagnostics) && state.diagnostics.length) {
+      const shown = state.diagnostics.slice(0, 2).map(squeeze).filter(Boolean);
+      const extra = state.diagnostics.length - shown.length;
+      parts.push('Diagnostics: ' + shown.join(' · ') + (extra > 0 ? ' (+' + extra + ' more)' : ''));
+    }
+    el.metrics.replaceChildren();
+    if (!parts.length) {
+      el.metrics.hidden = true;
+      return;
+    }
+    parts.forEach(part => {
+      const chip = document.createElement('span');
+      chip.className = 'sc6-metric';
+      chip.textContent = part;
+      el.metrics.append(chip);
+    });
+    el.metrics.hidden = false;
+  }
+
+  function render() {
+    const error = squeeze(state.error);
+    const done = state.status === 'done';
+    const running = state.status === 'running';
+    panel.classList.toggle('is-active', running && !error);
+    panel.classList.toggle('is-error', !!error || state.status === 'error');
+    panel.classList.toggle('is-done', done && !error);
+
+    if (el.state) el.state.textContent = error ? 'Backend error' : done ? 'Complete' : running ? 'Processing' : 'Idle';
+    if (el.current) {
+      el.current.textContent = error || (done ? 'Backend confirmed completion.' : state.stage || 'Waiting for a real processing update.');
+    }
+
+    if (el.progress && el.progressFill && el.progressLabel) {
+      const exact = !error && !done && isFiniteNumber(state.progress);
+      el.progress.classList.toggle('sc6-progress--indeterminate', !exact);
+      if (exact) {
+        const percent = clamp(state.progress <= 1 ? state.progress * 100 : state.progress, 0, 100);
+        el.progressFill.style.width = percent.toFixed(1) + '%';
+        el.progressLabel.textContent = 'Backend progress · ' + Math.round(percent) + '%.';
+      } else {
+        el.progressFill.style.width = '';
+        el.progressLabel.textContent = error
+          ? 'Processing stopped by the reported backend error.'
+          : done
+            ? 'Backend confirmed completion.'
+            : 'Working · exact progress unavailable for this update.';
+      }
+    }
+
+    renderStages();
+
+    const coverage = state.coverage;
+    if (el.coverage && el.coverageFill && el.coverageLabel && coverage
+        && isFiniteNumber(coverage.coverage_ratio)
+        && isFiniteNumber(coverage.covered_seconds)
+        && isFiniteNumber(coverage.total_seconds)) {
+      el.coverage.hidden = false;
+      el.coverageFill.style.width = (clamp(coverage.coverage_ratio, 0, 1) * 100).toFixed(1) + '%';
+      const parts = [
+        'Verified ' + formatSeconds(coverage.covered_seconds) + ' of ' + formatSeconds(coverage.total_seconds),
+      ];
+      if (coverage.status) parts.push(asText(coverage.status));
+      if (isFiniteNumber(coverage.gap_seconds) && coverage.gap_seconds > 0) {
+        parts.push(formatSeconds(coverage.gap_seconds) + ' gap');
+      }
+      el.coverageLabel.textContent = parts.join(' · ');
+    } else if (el.coverage) {
+      el.coverage.hidden = true;
+    }
+
+    renderMetrics();
+
+    if (el.error) {
+      el.error.hidden = !error;
+      el.error.textContent = error;
+    }
+
+    if (el.complete && el.completeText) {
+      el.complete.hidden = !(done && !error);
+      if (done && !error) {
+        const parts = ['Backend confirmed completion.'];
+        if (isFiniteNumber(state.clips)) parts.push(state.clips + ' clip' + (state.clips === 1 ? '' : 's'));
+        if (isFiniteNumber(state.elapsed)) parts.push('in ' + formatSeconds(state.elapsed));
+        el.completeText.textContent = parts.join(' ');
+      }
+    }
+  }
+
+  function observeResult(path, result) {
+    if (!result || typeof result !== 'object') return;
+    const route = asText(path);
+    if (route === '/make') {
+      reset('make');
+      state.job = result.job || null;
+      state.status = asText(result.status || 'running');
+      if (isFiniteNumber(result.progress)) {
+        state.progress = result.progress;
+        state.exactProgress = true;
+      }
+      reveal();
+      render();
+      return;
+    }
+    let kind = null;
+    if (route.indexOf('/make/') === 0) kind = 'make';
+    else if (route.indexOf('/analysis/') === 0) kind = 'analysis';
+    if (!kind) return;
+    if (state.kind !== kind) reset(kind);
+    if (result.id || result.job) state.job = result.id || result.job;
+    if (result.status) {
+      state.status = asText(result.status);
+      if (state.status !== 'error' && state.status !== 'failed') state.error = '';
+    }
+    const stage = result.stage || result.message;
+    const rawStage = squeeze(stage);
+    if (rawStage && state.status !== 'error' && state.status !== 'done' && !/^(done|failed|error)\b/i.test(rawStage)) {
+      state.stage = rawStage;
+      addStage(rawStage);
+    }
+    if (isFiniteNumber(result.progress)) {
+      state.progress = result.progress;
+      state.exactProgress = true;
+    }
+    if (result.coverage && typeof result.coverage === 'object') state.coverage = result.coverage;
+    if (isFiniteNumber(result.candidate_count)) state.candidateCount = result.candidate_count;
+    if (result.chunk && typeof result.chunk === 'object') state.chunk = result.chunk;
+    if (result.retry && typeof result.retry === 'object') state.retry = result.retry;
+    if (Array.isArray(result.diagnostics)) state.diagnostics = result.diagnostics.slice();
+    if (result.error) state.error = squeeze(result.error);
+    if (Array.isArray(result.clips)) state.clips = result.clips.length;
+    if (isFiniteNumber(result.elapsed_seconds)) state.elapsed = result.elapsed_seconds;
+    reveal();
+    render();
+  }
+
+  function observeMakeDom() {
+    const results = byId('make-results');
+    if (!results || results.hidden) return;
+    const makeStatus = byId('make-status');
+    const makeProgress = byId('make-progress');
+    const makeGrid = byId('make-grid');
+    if (state.kind !== 'make') {
+      reset('make');
+      state.status = 'running';
+    }
+    const raw = squeeze(makeStatus && makeStatus.textContent);
+    if (raw) {
+      const percentMatch = raw.match(/(\d+(?:\.\d+)?)\s*%/);
+      const stageText = raw.replace(/\s*·\s*\d+(?:\.\d+)?%\s*$/, '');
+      if (/^error\b|^failed\b|\berror\b|\bfailed\b/i.test(stageText)) {
+        state.status = 'error';
+        state.error = stageText;
+      } else if (/^done\b/i.test(stageText)) {
+        state.status = 'done';
+      } else {
+        state.stage = stageText;
+        addStage(stageText);
+      }
+      if (percentMatch && !state.error) state.progress = clamp(Number(percentMatch[1]) / 100, 0, 1);
+    }
+    if (makeProgress && makeProgress.style.width) {
+      const width = parseFloat(makeProgress.style.width);
+      if (Number.isFinite(width)) state.progress = clamp(width / 100, 0, 1);
+    }
+    if (makeGrid && makeGrid.children.length) state.clips = Math.max(state.clips || 0, makeGrid.children.length);
+    reveal();
+    render();
+  }
+
+  function observeImportDom() {
+    const wrap = byId('progress-wrap');
+    if (!wrap || wrap.hidden) return;
+    if (state.kind === 'make' || (state.kind === 'analysis' && state.status === 'running')) return;
+    const note = byId('link-status');
+    const raw = squeeze(note && note.textContent);
+    if (!raw || /^Frames arrive first/i.test(raw)) return;
+    if (state.kind !== 'link') {
+      reset('link');
+      state.status = 'running';
+    }
+    state.stage = raw;
+    addStage(raw);
+    reveal();
+    render();
+  }
+
+  const motionQuery = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)');
+  function syncMotion() {
+    document.body.classList.toggle('sc6-motion-paused', !!(motionQuery && motionQuery.matches) || document.hidden);
+  }
+  if (motionQuery && typeof motionQuery.addEventListener === 'function') motionQuery.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+  syncMotion();
+
+  const baseRequest = window.request;
+  if (typeof baseRequest === 'function') {
+    window.request = function (path, body) {
+      const promise = baseRequest.apply(this, arguments);
+      if (!promise || typeof promise.then !== 'function') return promise;
+      return promise.then(value => {
+        try {
+          if (typeof path === 'string' && (path === '/make' || path.indexOf('/make/') === 0 || path.indexOf('/analysis/') === 0)) observeResult(path, value);
+        } catch (_) { /* observation must never affect the real request */ }
+        return value;
+      }, error => {
+        try {
+          if (typeof path === 'string' && (path === '/make' || path.indexOf('/make/') === 0)) {
+            reset('make');
+            state.status = 'error';
+            state.error = error && error.message ? squeeze(error.message) : squeeze(error);
+            reveal();
+            render();
+          }
+        } catch (_) { /* observation must never change the original rejection */ }
+        throw error;
+      });
+    };
+  }
+
+  const observed = ['make-results', 'make-status', 'make-progress', 'make-grid', 'link-status', 'progress-wrap']
+    .map(byId).filter(Boolean);
+  if (typeof MutationObserver === 'function' && observed.length) {
+    const observer = new MutationObserver(() => {
+      try { observeMakeDom(); observeImportDom(); } catch (_) { /* observation only */ }
+    });
+    observed.forEach(target => observer.observe(target, {
+      attributes: true,
+      childList: true,
+      characterData: true,
+      subtree: true,
+      attributeFilter: ['hidden', 'style', 'class'],
+    }));
+  }
+
+  if (el.view) {
+    el.view.addEventListener('click', () => {
+      const grid = byId('make-grid');
+      if (!grid) return;
+      const rect = grid.getBoundingClientRect();
+      const target = Math.max(0, Math.round(rect.top + window.scrollY - window.innerHeight / 3));
+      const root = document.documentElement;
+      const previous = root.style.scrollBehavior;
+      try {
+        root.style.scrollBehavior = 'auto';
+        window.scrollTo(0, target);
+      } catch (_) {
+        try { grid.scrollIntoView({ block: 'center' }); } catch (_e) {}
+      }
+      root.style.scrollBehavior = previous;
+      try { grid.setAttribute('tabindex', '-1'); grid.focus({ preventScroll: true }); } catch (_) {}
+    });
+  }
+
+  window.SecretClippingPhase6 = {
+    state: 'ready',
+    observe: (path, result) => {
+      observeResult(path, result);
+      return JSON.parse(JSON.stringify(state));
+    },
+    snapshot: () => JSON.parse(JSON.stringify(state)),
+  };
+})();
+</script>
+<script>
+/* Phase 3C crystal-glass WebGL layer — inline, dependency-free, scoped to #welcome-view.
+   The asset route whitelists only six files, so this stays inline instead of adding a backend route. */
+(() => {
+  'use strict';
+  const canvas = document.getElementById('sc3d-canvas');
+  const welcome = document.getElementById('welcome-view');
+  if (!canvas || !welcome) return;
+  const stage = canvas.closest ? canvas.closest('.sc3b-visual') : null;
+
+  const noopMq = { matches: false, addEventListener() {}, removeEventListener() {} };
+  const mq = query => {
+    try { return (window.matchMedia && window.matchMedia(query)) || noopMq; }
+    catch (_) { return noopMq; }
+  };
+  const motion = mq('(prefers-reduced-motion: reduce)');
+  const flat = mq('(prefers-reduced-transparency: reduce)');
+
+  let gl = null, program = null, raf = 0, frames = 0;
+  let running = false, disposed = false, inView = true, lastDraw = 0;
+  let observer = null, io = null;
+  let buffers = [], objects = [];
+  let phaseTime = 0, phaseLast = 0;
+  let pointerTargetX = 0, pointerTargetY = 0, pointerX = 0, pointerY = 0;
+  let pointerListeners = [];
+  const loc = {};
+  const cameraVec = new Float32Array(3);
+  const lightBase = (() => {
+    const v = [0.45, 0.78, 0.52];
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return new Float32Array([v[0] / l, v[1] / l, v[2] / l]);
+  })();
+  const lightVec = new Float32Array(lightBase);
+
+  function setState(s) { canvas.dataset.state = s; }
+  function onStage() {
+    return !document.hidden && !welcome.hidden && document.body.classList.contains('sc-view-welcome') && inView;
+  }
+  function addMqListener(m, fn) {
+    try {
+      if (m.addEventListener) m.addEventListener('change', fn);
+      else if (m.addListener) m.addListener(fn);
+    } catch (_) {}
+  }
+  function removeMqListener(m, fn) {
+    try {
+      if (m.removeEventListener) m.removeEventListener('change', fn);
+      else if (m.removeListener) m.removeListener(fn);
+    } catch (_) {}
+  }
+
+  const V = {
+    pos: 'attribute vec3 aPosition;\nattribute vec3 aNormal;\nuniform mat4 uModel;\nuniform mat4 uViewProj;\nvarying vec3 vNormal;\nvarying vec3 vWorld;\nvoid main(){vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=normalize(mat3(uModel)*aNormal);gl_Position=uViewProj*w;}',
+    frag: 'precision mediump float;\nvarying vec3 vNormal;\nvarying vec3 vWorld;\nuniform vec3 uCamera;\nuniform vec3 uLightDir;\nuniform vec3 uTint;\nuniform float uOpacity;\nuniform float uTime;\nvec3 envc(vec3 d){float y=smoothstep(-0.8,0.9,d.y);vec3 c=mix(vec3(0.42,0.48,0.62),vec3(0.96,0.98,1.0),y);float cool=smoothstep(0.2,0.95,d.x)*0.10;float warm=smoothstep(0.4,1.0,-d.x)*0.045;c+=vec3(cool*0.35,cool*0.75,cool)+vec3(warm,warm*0.7,warm*0.4);return c;}\nvoid main(){vec3 N=normalize(vNormal);vec3 Vv=normalize(uCamera-vWorld);if(dot(N,Vv)<0.0)N=-N;float nv=max(dot(N,Vv),0.0);float fres=pow(1.0-nv,3.0);vec3 L=normalize(uLightDir);float diff=max(dot(N,L),0.0);vec3 R=reflect(-Vv,N);vec3 refl=envc(R);vec3 T=refract(-Vv,N,0.684);vec3 trans=envc(T);float spec=pow(max(dot(reflect(-L,N),Vv),0.0),56.0);float rim=smoothstep(0.55,0.95,1.0-nv);vec3 sweepDir=normalize(vec3(sin(uTime*0.16)*0.85,0.62+sin(uTime*0.09)*0.12,cos(uTime*0.16)*0.85));float sweep=pow(max(dot(N,sweepDir),0.0),22.0);float band=smoothstep(0.25,0.95,0.5+0.5*sin((vWorld.x+vWorld.y*0.6)*4.0-uTime*0.32));float shimmer=pow(max(dot(N,normalize(vec3(sin(uTime*0.21+1.7)*0.72,cos(uTime*0.17)*0.58,cos(uTime*0.23+0.4)*0.72))),0.0),38.0);vec3 col=uTint*(0.28+0.22*diff)+refl*(0.30+0.34*fres)+trans*(0.22*(1.0-fres))+vec3(spec)*0.5+vec3(0.9,0.96,1.0)*rim*0.12+vec3(0.78,0.88,0.95)*sweep*0.18+vec3(0.92,0.96,1.0)*band*0.035+vec3(0.86,0.93,1.0)*shimmer*0.075;float a=uOpacity*(0.14+fres*0.58+spec*0.30+rim*0.12)+sweep*0.07+shimmer*0.022;gl_FragColor=vec4(col,clamp(a,0.0,0.94));}'
+  };
+
+  const diag = {
+    get state() { return canvas.dataset.state || 'pending'; },
+    get frames() { return frames; },
+    get objectCount() { return objects.length; },
+    get fpsCap() { return 30; },
+    get phaseTime() { return phaseTime; },
+    get pointer() { return { x: pointerY, y: pointerX, targetX: pointerTargetY, targetY: pointerTargetX }; },
+    renderOnce() { render(phaseTime); },
+    sample(x, y) {
+      if (!gl) return null;
+      render(phaseTime);
+      const px = new Uint8Array(4);
+      gl.readPixels(x | 0, y | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return Array.from(px);
+    }
+  };
+  window.SecretClippingCrystal3D = diag;
+
+  function shader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { gl.deleteShader(s); throw new Error('shader compile'); }
+    return s;
+  }
+  function buildProgram() {
+    const vs = shader(gl.VERTEX_SHADER, V.pos);
+    const fs = shader(gl.FRAGMENT_SHADER, V.frag);
+    const p = gl.createProgram();
+    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); throw new Error('program link'); }
+    return p;
+  }
+
+  function m4() { return new Float32Array(16); }
+  function ident(o) { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; }
+  function mul(o, a, b) {
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  }
+  function perspective(o, fovy, aspect, n, f) {
+    o.fill(0);
+    const t = 1 / Math.tan(fovy / 2);
+    o[0] = t / aspect; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f);
+    return o;
+  }
+  function lookAt(o, eye, center, up) {
+    let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+    let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+    o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+    o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]); o[15] = 1;
+    return o;
+  }
+  function rotX(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; }
+  function rotY(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+  function rotZ(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
+  function trans(o, p) { ident(o); o[12] = p[0]; o[13] = p[1]; o[14] = p[2]; return o; }
+  function scaleM(o, s) { ident(o); o[0] = o[5] = o[10] = s; return o; }
+
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function mid(a, b, r) { return norm([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]).map(x => x * r); }
+  function pushTri(g, a, b, c, na, nb, nc) {
+    g.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    g.nor.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+  }
+  function finish(g) { g.pos = new Float32Array(g.pos); g.nor = new Float32Array(g.nor); g.count = g.pos.length / 3; return g; }
+
+  function crystal(r, detail) {
+    const t = (1 + Math.sqrt(5)) / 2;
+    const v = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm).map(p => p.map(x => x * r));
+    const f = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+    let tris = f.map(q => [v[q[0]], v[q[1]], v[q[2]]]);
+    for (let d = 0; d < detail; d++) {
+      const next = [];
+      for (const q of tris) {
+        const ab = mid(q[0], q[1], r), bc = mid(q[1], q[2], r), ca = mid(q[2], q[0], r);
+        next.push([q[0], ab, ca], [ab, q[1], bc], [ca, bc, q[2]], [ab, bc, ca]);
+      }
+      tris = next;
+    }
+    const g = { pos: [], nor: [] };
+    for (const q of tris) { const n = norm(cross(sub(q[1], q[0]), sub(q[2], q[0]))); pushTri(g, q[0], q[1], q[2], n, n, n); }
+    return finish(g);
+  }
+  function signatureGem(r, h, sides) {
+    const g = { pos: [], nor: [] };
+    const top = [0, h * 0.61, 0], bottom = [0, -h * 0.61, 0];
+    const ring = (y, scale) => Array.from({ length: sides }, (_, i) => {
+      const a = Math.PI * 2 * i / sides + Math.PI / 6;
+      return [Math.cos(a) * r * scale, y, Math.sin(a) * r * scale];
+    });
+    const rt = ring(h * 0.18, 1), rb = ring(-h * 0.12, 0.88);
+    const tri = (a, b, c) => {
+      const n = norm(cross(sub(b, a), sub(c, a)));
+      pushTri(g, a, b, c, n, n, n);
+    };
+    for (let i = 0; i < sides; i++) {
+      const j = (i + 1) % sides;
+      tri(top, rt[i], rt[j]);
+      tri(rt[i], rb[i], rb[j]);
+      tri(rt[i], rb[j], rt[j]);
+      tri(bottom, rb[j], rb[i]);
+    }
+    return finish(g);
+  }
+  function torus(R, tube, seg, sides) {
+    const g = { pos: [], nor: [] };
+    const p = (u, v) => [(R + tube * Math.cos(v)) * Math.cos(u), (R + tube * Math.cos(v)) * Math.sin(u), tube * Math.sin(v)];
+    const n = (u, v) => [Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v)];
+    for (let i = 0; i < seg; i++) for (let j = 0; j < sides; j++) {
+      const u0 = i / seg * Math.PI * 2, u1 = (i + 1) / seg * Math.PI * 2;
+      const v0 = j / sides * Math.PI * 2, v1 = (j + 1) / sides * Math.PI * 2;
+      const a = p(u0,v0), b = p(u1,v0), c = p(u1,v1), d = p(u0,v1);
+      const na = n(u0,v0), nb = n(u1,v0), nc = n(u1,v1), nd = n(u0,v1);
+      pushTri(g, a, b, c, na, nb, nc); pushTri(g, a, c, d, na, nc, nd);
+    }
+    return finish(g);
+  }
+  function ribbon(len, width, segments, twists) {
+    const g = { pos: [], nor: [] };
+    const pt = t => [t * len / 2, Math.sin(t * Math.PI) * 0.08, Math.sin(t * Math.PI * twists) * 0.14];
+    const dir = t => norm([0, Math.cos(t * Math.PI * twists), Math.sin(t * Math.PI * twists)]).map(x => x * width / 2);
+    for (let i = 0; i < segments; i++) {
+      const t0 = -1 + 2 * i / segments, t1 = -1 + 2 * (i + 1) / segments;
+      const a = pt(t0).map((x, k) => x + dir(t0)[k]), b = pt(t0).map((x, k) => x - dir(t0)[k]);
+      const c = pt(t1).map((x, k) => x - dir(t1)[k]), d = pt(t1).map((x, k) => x + dir(t1)[k]);
+      const n = norm(cross(sub(d, a), sub(b, a)));
+      pushTri(g, a, d, c, n, n, n); pushTri(g, a, c, b, n, n, n);
+    }
+    return finish(g);
+  }
+  function upload(geo) {
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, geo.pos, gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, geo.nor, gl.STATIC_DRAW);
+    buffers.push(pb, nb);
+    return { pb, nb, count: geo.count };
+  }
+
+  const view = m4(), proj = m4(), vp = m4(), model = m4(), tmpA = m4(), tmpB = m4(), tmpC = m4(), tmpD = m4();
+  const driftPos = new Float32Array(3);
+  function render(t) {
+    if (!gl || !program || disposed) return;
+    try {
+      const aspect = Math.max(0.2, canvas.width / Math.max(1, canvas.height));
+      const eye = [
+        Math.sin(t * 0.045 + pointerY * 0.35) * 0.16,
+        0.05 + Math.cos(t * 0.037 + pointerX * 0.3) * 0.07,
+        3.62 + Math.sin(t * 0.021) * 0.06
+      ];
+      perspective(proj, 0.66, aspect, 0.1, 40);
+      lookAt(view, eye, [0, 0, 0], [0, 1, 0]);
+      mul(vp, proj, view);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(loc.vp, false, vp);
+      cameraVec[0] = eye[0]; cameraVec[1] = eye[1]; cameraVec[2] = eye[2];
+      gl.uniform3fv(loc.camera, cameraVec);
+      lightVec[0] = lightBase[0] + Math.sin(t * 0.07) * 0.10;
+      lightVec[1] = lightBase[1] + Math.cos(t * 0.052) * 0.05;
+      lightVec[2] = lightBase[2] + Math.sin(t * 0.061 + 1.2) * 0.08;
+      const lightLength = Math.hypot(lightVec[0], lightVec[1], lightVec[2]) || 1;
+      lightVec[0] /= lightLength; lightVec[1] /= lightLength; lightVec[2] /= lightLength;
+      gl.uniform3fv(loc.light, lightVec);
+      gl.uniform1f(loc.time, t);
+      gl.enableVertexAttribArray(loc.pos);
+      gl.enableVertexAttribArray(loc.nor);
+      for (const o of objects) {
+        const influence = o.interaction === undefined ? 0.35 : o.interaction;
+        const breathe = 1 + Math.sin(t * (o.breatheSpeed || 0.09) + (o.phase || 0)) * (o.breathe || 0);
+        driftPos[0] = o.pos[0] + Math.sin(t * (o.driftXSpeed || 0.055) + (o.phase || 0) * 1.3) * (o.driftX || 0.012);
+        driftPos[1] = o.pos[1] + Math.sin(t * 0.12 + (o.phase || 0)) * (o.float || 0);
+        driftPos[2] = o.pos[2] + Math.cos(t * (o.driftZSpeed || 0.047) + (o.phase || 0)) * (o.driftZ || 0.018);
+        trans(tmpA, driftPos);
+        rotY(tmpB, o.baseRot + t * o.spinY + Math.sin(t * 0.11 + (o.phase || 0)) * 0.075 + pointerY * influence * 0.12);
+        rotX(tmpC, o.tilt + Math.sin(t * 0.085 + (o.phase || 0)) * 0.055 + Math.sin(t * 0.067 + 1.1) * 0.035 + pointerX * influence * 0.08);
+        rotZ(tmpD, o.baseRot * 0.2 + t * o.spinZ + Math.sin(t * 0.052 + (o.phase || 0)) * 0.026);
+        mul(model, tmpA, tmpB); mul(model, model, tmpC); mul(model, model, tmpD);
+        if (o.scale !== 1 || breathe !== 1) { scaleM(tmpA, o.scale * breathe); mul(model, model, tmpA); }
+        gl.uniformMatrix4fv(loc.model, false, model);
+        gl.uniform1f(loc.opacity, o.opacity);
+        gl.uniform3fv(loc.tint, o.tint);
+        gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.pb); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.nb); gl.vertexAttribPointer(loc.nor, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, o.geo.count);
+      }
+      gl.depthMask(true);
+      frames++;
+    } catch (_) {
+      stop();
+      setState('fallback');
+    }
+  }
+  function resize() {
+    if (!gl || disposed) return;
+    try {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, rect.width < 620 ? 1.25 : 1.5);
+      const w = Math.max(1, Math.min(900, Math.round((rect.width || 480) * dpr)));
+      const h = Math.max(1, Math.min(900, Math.round((rect.height || 480) * dpr)));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; if (!running) render(0); }
+    } catch (_) {}
+  }
+  function loop(now) {
+    if (!running || disposed) return;
+    if (!onStage()) { stop(); return; }
+    if (!phaseLast) phaseLast = now;
+    const deltaMs = Math.min(50, Math.max(0, now - phaseLast));
+    phaseLast = now;
+    if (now - lastDraw >= 33) {
+      const dt = deltaMs / 1000;
+      phaseTime += dt;
+      const pointerEase = 1 - Math.exp(-dt * 2.6);
+      pointerX += (pointerTargetX - pointerX) * pointerEase;
+      pointerY += (pointerTargetY - pointerY) * pointerEase;
+      render(phaseTime);
+      lastDraw = now;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (running || disposed || motion.matches || flat.matches || !onStage()) return;
+    running = true; lastDraw = 0; phaseLast = 0;
+    resize();
+    raf = requestAnimationFrame(loop);
+  }
+  function stop() {
+    running = false;
+    if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} }
+    raf = 0;
+    phaseLast = 0;
+  }
+  function sync() {
+    if (disposed) return;
+    const visible = onStage();
+    if (visible && !motion.matches && !flat.matches) { start(); return; }
+    if (motion.matches || flat.matches) { pointerTargetX = 0; pointerTargetY = 0; }
+    stop();
+    if (visible) { resize(); render(phaseTime); }
+  }
+  function onVis() { sync(); }
+  function onPref() { sync(); }
+  function onPageHide(e) { if (e && e.persisted) stop(); else cleanup(); }
+  function onPageShow(e) { if (e && e.persisted && !disposed) sync(); }
+  function cleanup() {
+    stop();
+    unbindPointer();
+    if (observer) { try { observer.disconnect(); } catch (_) {} observer = null; }
+    if (io) { try { io.disconnect(); } catch (_) {} io = null; }
+    try { window.removeEventListener('resize', resize); } catch (_) {}
+    try { document.removeEventListener('visibilitychange', onVis); } catch (_) {}
+    removeMqListener(motion, onPref);
+    removeMqListener(flat, onPref);
+    try { window.removeEventListener('pagehide', onPageHide); } catch (_) {}
+    try { window.removeEventListener('pageshow', onPageShow); } catch (_) {}
+    try {
+      if (gl) {
+        for (const b of buffers) gl.deleteBuffer(b);
+        if (program) gl.deleteProgram(program);
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) ext.loseContext();
+      }
+    } catch (_) {}
+    buffers = []; objects = []; program = null; gl = null; disposed = true;
+  }
+
+  function clampPointer(v, min, max) { return Math.max(min, Math.min(max, v)); }
+  function onPointerMove(event) {
+    if (!stage || !event || event.pointerType === 'touch') return;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const nx = clampPointer((event.clientX - rect.left) / rect.width * 2 - 1, -1, 1);
+    const ny = clampPointer((event.clientY - rect.top) / rect.height * 2 - 1, -1, 1);
+    pointerTargetY = nx;
+    pointerTargetX = -ny;
+  }
+  function onPointerLeave() { pointerTargetX = 0; pointerTargetY = 0; }
+  function bindPointer() {
+    if (!stage || !stage.addEventListener) return;
+    const add = (type, fn) => {
+      stage.addEventListener(type, fn, { passive: true });
+      pointerListeners.push([type, fn]);
+    };
+    add('pointermove', onPointerMove);
+    add('pointerleave', onPointerLeave);
+    add('pointercancel', onPointerLeave);
+  }
+  function unbindPointer() {
+    for (const pair of pointerListeners) {
+      try { stage.removeEventListener(pair[0], pair[1]); } catch (_) {}
+    }
+    pointerListeners = [];
+    onPointerLeave();
+  }
+
+  function init() {
+    try {
+      const opts = { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false };
+      gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+      if (!gl) throw new Error('webgl unavailable');
+      program = buildProgram();
+      loc.vp = gl.getUniformLocation(program, 'uViewProj');
+      loc.model = gl.getUniformLocation(program, 'uModel');
+      loc.camera = gl.getUniformLocation(program, 'uCamera');
+      loc.light = gl.getUniformLocation(program, 'uLightDir');
+      loc.tint = gl.getUniformLocation(program, 'uTint');
+      loc.opacity = gl.getUniformLocation(program, 'uOpacity');
+      loc.time = gl.getUniformLocation(program, 'uTime');
+      loc.pos = gl.getAttribLocation(program, 'aPosition');
+      loc.nor = gl.getAttribLocation(program, 'aNormal');
+      objects = [
+        { geo: upload(torus(1.22, 0.018, 48, 6)), pos: [0.02, 0.01, -0.34], baseRot: 0, tilt: 1.18, spinY: 0, spinZ: 0.012, phase: 0.2, float: 0.02, scale: 1, opacity: 0.54, tint: new Float32Array([0.94, 0.97, 1.0]) },
+        { geo: upload(signatureGem(0.82, 1.42, 6)), pos: [0.08, -0.03, 0.02], baseRot: 0.2, tilt: 0.12, spinY: 0.032, spinZ: 0, phase: 0, float: 0.045, scale: 1, opacity: 0.9, tint: new Float32Array([0.99, 1.0, 1.0]) },
+        { geo: upload(torus(0.98, 0.012, 42, 5)), pos: [-0.02, 0.02, 0.14], baseRot: 0, tilt: 0.54, spinY: 0, spinZ: -0.008, phase: 1.4, float: 0.018, scale: 1, opacity: 0.42, tint: new Float32Array([0.92, 0.96, 1.0]) },
+        { geo: upload(crystal(0.26, 0)), pos: [0.64, -0.42, 0.22], baseRot: 0.5, tilt: 0.3, spinY: 0.068, spinZ: 0.01, phase: 2.2, float: 0.06, scale: 1, opacity: 0.62, tint: new Float32Array([0.98, 0.99, 1.0]) },
+        { geo: upload(ribbon(1.72, 0.13, 36, 0.8)), pos: [-0.18, 0.04, -0.1], baseRot: -0.3, tilt: 0.2, spinY: 0.028, spinZ: 0.007, phase: 3.1, float: 0.025, scale: 1, opacity: 0.42, tint: new Float32Array([0.96, 0.98, 1.0]) }
+      ];
+      objects.forEach((o, i) => {
+        o.interaction = i === 1 ? 1 : i === 3 ? 0.55 : 0.3;
+        o.breathe = i === 1 ? 0.007 : 0.003;
+        o.driftX = i === 1 ? 0.016 : 0.022;
+        o.driftZ = i === 1 ? 0.022 : 0.028;
+      });
+      resize();
+      render(0);
+      setState('ready');
+      window.addEventListener('resize', resize, { passive: true });
+      document.addEventListener('visibilitychange', onVis);
+      addMqListener(motion, onPref);
+      addMqListener(flat, onPref);
+      if (window.MutationObserver) {
+        observer = new MutationObserver(sync);
+        observer.observe(welcome, { attributes: true, attributeFilter: ['hidden'] });
+        observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+      if (window.IntersectionObserver && stage) {
+        io = new IntersectionObserver(entries => { inView = !!(entries && entries[0] && entries[0].isIntersecting); sync(); }, { rootMargin: '10% 0px', threshold: 0.01 });
+        io.observe(stage);
+      }
+      window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
+      bindPointer();
+      sync();
+    } catch (_) {
+      try { cleanup(); } catch (__) {}
+      setState('fallback');
+    }
+  }
+  init();
+})();
+</script>
+<script>
+/* Phase 4D workspace crystal environment — inline, dependency-free WebGL.
+   Scoped to Page 2 only. No new asset route, framework, font or network call. */
+(() => {
+  'use strict';
+  const canvas = document.getElementById('sc4-stage');
+  const welcome = document.getElementById('welcome-view');
+  if (!canvas || !welcome) return;
+
+  const noopMq = { matches: false, addEventListener() {}, removeEventListener() {} };
+  const mq = query => {
+    try { return (window.matchMedia && window.matchMedia(query)) || noopMq; }
+    catch (_) { return noopMq; }
+  };
+  const reduced = mq('(prefers-reduced-motion: reduce)');
+  const flat = mq('(prefers-reduced-transparency: reduce)');
+
+  let gl = null, program = null, raf = 0, frames = 0;
+  let running = false, disposed = false, lastDraw = 0;
+  let phaseLast = 0, phaseTime = 0;
+  let buffers = [], objects = [];
+  let pointerX = 0, pointerY = 0, pointerTargetX = 0, pointerTargetY = 0, camX = 0, camY = 0;
+  const loc = {};
+  const lightBase = (() => {
+    const v = [0.42, 0.76, 0.55];
+    const l = Math.hypot(v[0], v[1], v[2]) || 1;
+    return [v[0] / l, v[1] / l, v[2] / l];
+  })();
+  const lightVec = new Float32Array(3);
+  const cameraVec = new Float32Array(3);
+
+  function setState(s) { canvas.dataset.state = s; }
+  function active() {
+    return !document.hidden &&
+      !document.body.classList.contains('sc-view-welcome') &&
+      welcome.hidden === true;
+  }
+  function addMq(m, fn) {
+    try {
+      if (m.addEventListener) m.addEventListener('change', fn);
+      else if (m.addListener) m.addListener(fn);
+    } catch (_) {}
+  }
+  function removeMq(m, fn) {
+    try {
+      if (m.removeEventListener) m.removeEventListener('change', fn);
+      else if (m.removeListener) m.removeListener(fn);
+    } catch (_) {}
+  }
+
+  const VS = 'attribute vec3 aPosition;\nattribute vec3 aNormal;\nuniform mat4 uModel;\nuniform mat4 uViewProj;\nvarying vec3 vNormal;\nvarying vec3 vWorld;\nvoid main(){vec4 w=uModel*vec4(aPosition,1.0);vWorld=w.xyz;vNormal=normalize(mat3(uModel)*aNormal);gl_Position=uViewProj*w;}';
+  const FS = 'precision mediump float;\nvarying vec3 vNormal;\nvarying vec3 vWorld;\nuniform vec3 uCamera;\nuniform vec3 uLightDir;\nuniform vec3 uTint;\nuniform float uOpacity;\nuniform float uTime;\nvec3 env(vec3 d){float y=smoothstep(-0.9,0.9,d.y);vec3 c=mix(vec3(0.55,0.61,0.70),vec3(0.98,0.99,1.0),y);float cool=smoothstep(0.15,0.95,d.x)*0.08;float warm=smoothstep(0.35,1.0,-d.x)*0.04;c+=vec3(cool*0.40,cool*0.80,cool)+vec3(warm,warm*0.70,warm*0.40);return c;}\nvoid main(){vec3 N=normalize(vNormal);vec3 Vv=normalize(uCamera-vWorld);if(dot(N,Vv)<0.0)N=-N;float nv=max(dot(N,Vv),0.0);float fres=pow(1.0-nv,3.0);vec3 L=normalize(uLightDir);float diff=max(dot(N,L),0.0);vec3 R=reflect(-Vv,N);vec3 refl=env(R);vec3 T=refract(-Vv,N,0.69);vec3 trans=env(T);float spec=pow(max(dot(reflect(-L,N),Vv),0.0),64.0);float rim=smoothstep(0.50,0.95,1.0-nv);float shimmer=0.5+0.5*sin(dot(vWorld,vec3(3.1,4.7,2.3))+uTime*0.42)*cos(uTime*0.23+vWorld.y*2.8);vec3 col=uTint*(0.24+0.18*diff)+refl*(0.28+0.32*fres)+trans*(0.20*(1.0-fres))+vec3(spec)*0.42+vec3(0.92,0.97,1.0)*rim*0.10+vec3(0.72,0.88,1.0)*shimmer*0.045;float a=uOpacity*(0.10+fres*0.52+spec*0.26+rim*0.10+shimmer*0.012);gl_FragColor=vec4(col,clamp(a,0.0,0.86));}';
+
+  window.SecretClippingWorkspace3D = {
+    get state() { return canvas.dataset.state || 'pending'; },
+    get frames() { return frames; },
+    get phaseTime() { return phaseTime; },
+    get objectCount() { return objects.length; },
+    get fpsCap() { return 30; },
+    get pointer() { return { x: pointerX, y: pointerY, targetX: pointerTargetX, targetY: pointerTargetY }; },
+    sample(x, y) {
+      if (!gl) return null;
+      render(phaseTime, 0);
+      const px = new Uint8Array(4);
+      gl.readPixels(x | 0, y | 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return Array.from(px);
+    }
+  };
+
+  function shader(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { gl.deleteShader(s); throw new Error('shader compile'); }
+    return s;
+  }
+  function buildProgram() {
+    const vs = shader(gl.VERTEX_SHADER, VS);
+    const fs = shader(gl.FRAGMENT_SHADER, FS);
+    const p = gl.createProgram();
+    gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    gl.deleteShader(vs); gl.deleteShader(fs);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { gl.deleteProgram(p); throw new Error('program link'); }
+    return p;
+  }
+
+  function m4() { return new Float32Array(16); }
+  function ident(o) { o.fill(0); o[0] = o[5] = o[10] = o[15] = 1; return o; }
+  function mul(o, a, b) {
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  }
+  function perspective(o, fovy, aspect, n, f) {
+    o.fill(0);
+    const t = 1 / Math.tan(fovy / 2);
+    o[0] = t / aspect; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f);
+    return o;
+  }
+  function lookAt(o, eye, center, up) {
+    let zx = eye[0] - center[0], zy = eye[1] - center[1], zz = eye[2] - center[2];
+    let l = Math.hypot(zx, zy, zz) || 1; zx /= l; zy /= l; zz /= l;
+    let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx;
+    l = Math.hypot(xx, xy, xz) || 1; xx /= l; xy /= l; xz /= l;
+    const yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+    o[0] = xx; o[1] = yx; o[2] = zx; o[3] = 0;
+    o[4] = xy; o[5] = yy; o[6] = zy; o[7] = 0;
+    o[8] = xz; o[9] = yz; o[10] = zz; o[11] = 0;
+    o[12] = -(xx * eye[0] + xy * eye[1] + xz * eye[2]);
+    o[13] = -(yx * eye[0] + yy * eye[1] + yz * eye[2]);
+    o[14] = -(zx * eye[0] + zy * eye[1] + zz * eye[2]); o[15] = 1;
+    return o;
+  }
+  function rotX(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[5] = c; o[6] = s; o[9] = -s; o[10] = c; return o; }
+  function rotY(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+  function rotZ(o, a) { ident(o); const c = Math.cos(a), s = Math.sin(a); o[0] = c; o[1] = s; o[4] = -s; o[5] = c; return o; }
+  function trans(o, p) { ident(o); o[12] = p[0]; o[13] = p[1]; o[14] = p[2]; return o; }
+  function scaleM(o, s) { ident(o); o[0] = o[5] = o[10] = s; return o; }
+
+  function norm(v) { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function mid(a, b, r) { return norm([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]).map(x => x * r); }
+  function pushTri(g, a, b, c, na, nb, nc) {
+    g.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+    g.nor.push(na[0], na[1], na[2], nb[0], nb[1], nb[2], nc[0], nc[1], nc[2]);
+  }
+  function finish(g) { g.pos = new Float32Array(g.pos); g.nor = new Float32Array(g.nor); g.count = g.pos.length / 3; return g; }
+  function crystal(r, detail) {
+    const t = (1 + Math.sqrt(5)) / 2;
+    const v = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm).map(p => p.map(x => x * r));
+    const f = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+    let tris = f.map(q => [v[q[0]], v[q[1]], v[q[2]]]);
+    for (let d = 0; d < detail; d++) {
+      const next = [];
+      for (const q of tris) {
+        const ab = mid(q[0], q[1], r), bc = mid(q[1], q[2], r), ca = mid(q[2], q[0], r);
+        next.push([q[0], ab, ca], [ab, q[1], bc], [ca, bc, q[2]], [ab, bc, ca]);
+      }
+      tris = next;
+    }
+    const g = { pos: [], nor: [] };
+    for (const q of tris) { const n = norm(cross(sub(q[1], q[0]), sub(q[2], q[0]))); pushTri(g, q[0], q[1], q[2], n, n, n); }
+    return finish(g);
+  }
+  function torus(R, tube, seg, sides) {
+    const g = { pos: [], nor: [] };
+    const p = (u, v) => [(R + tube * Math.cos(v)) * Math.cos(u), (R + tube * Math.cos(v)) * Math.sin(u), tube * Math.sin(v)];
+    const n = (u, v) => [Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v)];
+    for (let i = 0; i < seg; i++) for (let j = 0; j < sides; j++) {
+      const u0 = i / seg * Math.PI * 2, u1 = (i + 1) / seg * Math.PI * 2;
+      const v0 = j / sides * Math.PI * 2, v1 = (j + 1) / sides * Math.PI * 2;
+      const a = p(u0,v0), b = p(u1,v0), c = p(u1,v1), d = p(u0,v1);
+      const na = n(u0,v0), nb = n(u1,v0), nc = n(u1,v1), nd = n(u0,v1);
+      pushTri(g, a, b, c, na, nb, nc); pushTri(g, a, c, d, na, nc, nd);
+    }
+    return finish(g);
+  }
+  function ribbon(len, width, segments, twists) {
+    const g = { pos: [], nor: [] };
+    const pt = t => [t * len / 2, Math.sin(t * Math.PI) * 0.08, Math.sin(t * Math.PI * twists) * 0.14];
+    const dir = t => norm([0, Math.cos(t * Math.PI * twists), Math.sin(t * Math.PI * twists)]).map(x => x * width / 2);
+    for (let i = 0; i < segments; i++) {
+      const t0 = -1 + 2 * i / segments, t1 = -1 + 2 * (i + 1) / segments;
+      const a = pt(t0).map((x, k) => x + dir(t0)[k]), b = pt(t0).map((x, k) => x - dir(t0)[k]);
+      const c = pt(t1).map((x, k) => x - dir(t1)[k]), d = pt(t1).map((x, k) => x + dir(t1)[k]);
+      const n = norm(cross(sub(d, a), sub(b, a)));
+      pushTri(g, a, d, c, n, n, n); pushTri(g, a, c, b, n, n, n);
+    }
+    return finish(g);
+  }
+  function plate(w, h) {
+    const g = { pos: [], nor: [] };
+    const a = [-w/2,-h/2,0], b = [w/2,-h/2,0], c = [w/2,h/2,0], d = [-w/2,h/2,0];
+    const n = [0,0,1];
+    pushTri(g, a, b, c, n, n, n); pushTri(g, a, c, d, n, n, n);
+    return finish(g);
+  }
+  function upload(geo) {
+    const pb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, pb); gl.bufferData(gl.ARRAY_BUFFER, geo.pos, gl.STATIC_DRAW);
+    const nb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, nb); gl.bufferData(gl.ARRAY_BUFFER, geo.nor, gl.STATIC_DRAW);
+    buffers.push(pb, nb);
+    return { pb, nb, count: geo.count };
+  }
+
+  const view = m4(), proj = m4(), vp = m4(), model = m4(), tmpA = m4(), tmpB = m4(), tmpC = m4(), tmpD = m4();
+  const driftPos = new Float32Array(3);
+  function render(t, dt) {
+    if (!gl || !program || disposed) return;
+    try {
+      const ease = dt > 0 ? 1 - Math.exp(-dt * 2.2) : 0;
+      const follow = dt > 0 ? 1 - Math.exp(-dt * 1.6) : 0;
+      pointerX += (pointerTargetX - pointerX) * ease;
+      pointerY += (pointerTargetY - pointerY) * ease;
+      camX += (pointerX - camX) * follow;
+      camY += (pointerY - camY) * follow;
+      const aspect = Math.max(0.2, canvas.width / Math.max(1, canvas.height));
+      const eye = [
+        0.04 + Math.sin(t * 0.045 + camX * 0.28) * 0.12 + camX * 0.12,
+        0.02 + Math.cos(t * 0.037 + camY * 0.24) * 0.07 + camY * 0.08,
+        3.45 + Math.sin(t * 0.021) * 0.05
+      ];
+      perspective(proj, 0.62, aspect, 0.1, 40);
+      lookAt(view, eye, [0, 0, 0], [0, 1, 0]);
+      mul(vp, proj, view);
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthFunc(gl.LEQUAL);
+      gl.depthMask(false);
+      gl.useProgram(program);
+      gl.uniformMatrix4fv(loc.vp, false, vp);
+      cameraVec[0] = eye[0]; cameraVec[1] = eye[1]; cameraVec[2] = eye[2];
+      gl.uniform3fv(loc.camera, cameraVec);
+      lightVec[0] = lightBase[0] + Math.sin(t * 0.071) * 0.10;
+      lightVec[1] = lightBase[1] + Math.cos(t * 0.053) * 0.05;
+      lightVec[2] = lightBase[2] + Math.sin(t * 0.061 + 1.2) * 0.08;
+      const lightLength = Math.hypot(lightVec[0], lightVec[1], lightVec[2]) || 1;
+      lightVec[0] /= lightLength; lightVec[1] /= lightLength; lightVec[2] /= lightLength;
+      gl.uniform3fv(loc.light, lightVec);
+      gl.uniform1f(loc.time, t);
+      gl.enableVertexAttribArray(loc.pos);
+      gl.enableVertexAttribArray(loc.nor);
+      for (const o of objects) {
+        const influence = o.interaction === undefined ? 0.3 : o.interaction;
+        const breathe = 1 + Math.sin(t * 0.075 + (o.phase || 0)) * (o.breathe || 0.004);
+        driftPos[0] = o.pos[0] + Math.sin(t * 0.053 + (o.phase || 0) * 1.3) * (o.driftX || 0.018);
+        driftPos[1] = o.pos[1] + Math.sin(t * 0.11 + (o.phase || 0)) * (o.float || 0.022);
+        driftPos[2] = o.pos[2] + Math.cos(t * 0.047 + (o.phase || 0)) * (o.driftZ || 0.02);
+        trans(tmpA, driftPos);
+        rotY(tmpB, o.baseY + (o.spinY ? t * o.spinY : 0) + Math.sin(t * 0.09 + (o.phase || 0)) * 0.035 + camX * influence * 0.05);
+        rotX(tmpC, o.tilt + Math.sin(t * 0.075 + (o.phase || 0)) * 0.03 + camY * influence * 0.04 + Math.sin(t * 0.047 + 1.1) * 0.018);
+        rotZ(tmpD, o.baseZ + t * o.spinZ + Math.sin(t * 0.052 + (o.phase || 0)) * 0.018);
+        mul(model, tmpA, tmpB); mul(model, model, tmpC); mul(model, model, tmpD);
+        if (o.scale !== 1 || breathe !== 1) { scaleM(tmpA, o.scale * breathe); mul(model, model, tmpA); }
+        gl.uniformMatrix4fv(loc.model, false, model);
+        gl.uniform1f(loc.opacity, o.opacity);
+        gl.uniform3fv(loc.tint, o.tint);
+        gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.pb); gl.vertexAttribPointer(loc.pos, 3, gl.FLOAT, false, 0, 0);
+        gl.bindBuffer(gl.ARRAY_BUFFER, o.geo.nb); gl.vertexAttribPointer(loc.nor, 3, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.TRIANGLES, 0, o.geo.count);
+      }
+      gl.depthMask(true);
+      frames++;
+    } catch (_) {
+      stop();
+      setState('fallback');
+    }
+  }
+  function resize() {
+    if (!gl || disposed) return;
+    try {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, rect.width < 620 ? 1 : 1.25);
+      const w = Math.max(1, Math.min(1400, Math.round((rect.width || 1200) * dpr)));
+      const h = Math.max(1, Math.min(900, Math.round((rect.height || 800) * dpr)));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; if (!running) render(phaseTime, 0); }
+    } catch (_) {}
+  }
+  function loop(now) {
+    if (!running || disposed) return;
+    if (!active() || reduced.matches || flat.matches) { stop(); return; }
+    if (!phaseLast) phaseLast = now;
+    const deltaMs = Math.min(50, Math.max(0, now - phaseLast));
+    phaseLast = now;
+    if (now - lastDraw >= 33) {
+      const dt = deltaMs / 1000;
+      phaseTime += dt;
+      render(phaseTime, dt);
+      lastDraw = now;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    if (running || disposed || reduced.matches || flat.matches || !active()) return;
+    running = true; lastDraw = 0; phaseLast = 0;
+    resize();
+    raf = requestAnimationFrame(loop);
+  }
+  function stop() {
+    running = false;
+    if (raf) { try { cancelAnimationFrame(raf); } catch (_) {} }
+    raf = 0;
+    phaseLast = 0;
+  }
+  function sync() {
+    if (disposed) return;
+    const inWorkspace = !document.body.classList.contains('sc-view-welcome');
+    document.body.classList.toggle('sc4f-motion-paused', !inWorkspace || document.hidden || reduced.matches || flat.matches);
+    if (active() && !reduced.matches && !flat.matches) { start(); return; }
+    if (!inWorkspace || reduced.matches || flat.matches) { pointerTargetX = 0; pointerTargetY = 0; }
+    stop();
+    if (active() && !flat.matches) { resize(); render(phaseTime, 0); }
+  }
+  function onPointer(e) {
+    if (!active() || !e || e.pointerType === 'touch') return;
+    pointerTargetX = Math.max(-1, Math.min(1, (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2));
+    pointerTargetY = Math.max(-1, Math.min(1, (0.5 - e.clientY / Math.max(1, window.innerHeight)) * 2));
+  }
+  function onPointerLeave() { pointerTargetX = 0; pointerTargetY = 0; }
+  function onVisibility() { sync(); }
+  function onPreference() { sync(); }
+  function onPageHide(e) { if (e && e.persisted) stop(); else cleanup(); }
+  function onPageShow(e) { if (e && e.persisted && !disposed) sync(); }
+  function cleanup() {
+    stop();
+    try {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('blur', onPointerLeave);
+      document.removeEventListener('pointerleave', onPointerLeave);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onPageHide);
+      window.removeEventListener('pageshow', onPageShow);
+    } catch (_) {}
+    removeMq(reduced, onPreference);
+    removeMq(flat, onPreference);
+    try {
+      if (gl) {
+        for (const b of buffers) gl.deleteBuffer(b);
+        if (program) gl.deleteProgram(program);
+        const ext = gl.getExtension('WEBGL_lose_context');
+        if (ext) ext.loseContext();
+      }
+    } catch (_) {}
+    buffers = []; objects = []; program = null; gl = null; disposed = true;
+  }
+
+  function init() {
+    try {
+      const opts = { alpha: true, antialias: false, depth: true, stencil: false, premultipliedAlpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false };
+      gl = canvas.getContext('webgl', opts) || canvas.getContext('experimental-webgl', opts);
+      if (!gl) throw new Error('webgl unavailable');
+      program = buildProgram();
+      loc.vp = gl.getUniformLocation(program, 'uViewProj');
+      loc.model = gl.getUniformLocation(program, 'uModel');
+      loc.camera = gl.getUniformLocation(program, 'uCamera');
+      loc.light = gl.getUniformLocation(program, 'uLightDir');
+      loc.tint = gl.getUniformLocation(program, 'uTint');
+      loc.opacity = gl.getUniformLocation(program, 'uOpacity');
+      loc.time = gl.getUniformLocation(program, 'uTime');
+      loc.pos = gl.getAttribLocation(program, 'aPosition');
+      loc.nor = gl.getAttribLocation(program, 'aNormal');
+      objects = [
+        { geo: upload(torus(1.18, 0.026, 30, 5)), pos: [0.05, 0.02, -0.58], baseY: 0, tilt: 1.18, baseZ: 0, spinY: 0, spinZ: 0.018, scale: 1, opacity: 0.62, tint: new Float32Array([0.95, 0.98, 1.0]), phase: 0 },
+        { geo: upload(crystal(0.58, 1)), pos: [1.15, -0.10, 0.05], baseY: 0.42, tilt: 0.28, baseZ: 0, spinY: 0.062, spinZ: 0, scale: 1, opacity: 0.84, tint: new Float32Array([0.98, 0.99, 1.0]), phase: 0.6 },
+        { geo: upload(crystal(0.42, 1)), pos: [-1.16, 0.12, -0.16], baseY: -0.28, tilt: -0.22, baseZ: 0, spinY: -0.048, spinZ: 0, scale: 1, opacity: 0.72, tint: new Float32Array([0.96, 0.98, 1.0]), phase: 1.8 },
+        { geo: upload(ribbon(1.72, 0.14, 24, 0.8)), pos: [-0.42, -0.44, 0.20], baseY: -0.30, tilt: 0.16, baseZ: 0, spinY: 0.030, spinZ: 0.008, scale: 1, opacity: 0.56, tint: new Float32Array([0.97, 0.99, 1.0]), phase: 2.4 },
+        { geo: upload(plate(0.52, 0.30)), pos: [0.72, 0.58, -0.30], baseY: 0.26, tilt: -0.34, baseZ: -0.08, spinY: 0.020, spinZ: 0, scale: 1, opacity: 0.44, tint: new Float32Array([0.99, 0.99, 1.0]), phase: 3.1 }
+      ];
+      const interaction = [0.35, 0.85, 0.75, 0.45, 0.3];
+      objects.forEach((o, i) => {
+        o.interaction = interaction[i];
+        o.breathe = i === 0 ? 0.003 : 0.005;
+        o.float = i === 1 || i === 2 ? 0.035 : 0.02;
+      });
+      resize();
+      render(phaseTime, 0);
+      setState('ready');
+      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('pointermove', onPointer, { passive: true });
+      window.addEventListener('blur', onPointerLeave);
+      document.addEventListener('pointerleave', onPointerLeave, { passive: true });
+      document.addEventListener('visibilitychange', onVisibility);
+      addMq(reduced, onPreference);
+      addMq(flat, onPreference);
+      window.addEventListener('pagehide', onPageHide);
+      window.addEventListener('pageshow', onPageShow);
+      if (window.MutationObserver) {
+        const obs = new MutationObserver(sync);
+        obs.observe(welcome, { attributes: true, attributeFilter: ['hidden'] });
+        obs.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      }
+      sync();
+    } catch (_) {
+      try { cleanup(); } catch (__) {}
+      setState('fallback');
+    }
+  }
+  init();
+})();
+</script></body></html>

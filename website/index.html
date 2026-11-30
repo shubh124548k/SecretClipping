@@ -1,0 +1,1168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="SecretClipping turns long recordings into engaging short-form clips through local video analysis, moment discovery and automatic editing.">
+  <meta name="theme-color" content="#fbfaf7">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 5 54 19v26L32 59 10 45V19Z' fill='%23ffffff' stroke='%23a7bfd2' stroke-width='2'/%3E%3Cpath d='M32 5v54M10 19l44 26M54 19 10 45' fill='none' stroke='%23c8daea' stroke-width='1.5'/%3E%3C/svg%3E">
+  <title>SecretClipping — Your videos. Your PC. Your best moments.</title>
+  <link rel="stylesheet" href="./assets/css/site.css">
+  <link rel="stylesheet" href="./assets/css/site-sections.css">
+  <link rel="stylesheet" href="./assets/css/site-guides.css">
+  <link rel="stylesheet" href="./assets/css/site-download.css">
+  <link rel="stylesheet" href="./assets/css/site-mobile.css">
+  <link rel="stylesheet" href="./assets/css/site-cinematic.css">
+  <script src="./assets/js/site.js"></script>
+  <script src="./assets/js/site-b.js"></script>
+  <script src="./assets/js/site-c.js"></script>
+</head>
+<body id="top">
+  <a class="site-skip" href="#main">Skip to main content</a>
+
+  <header class="site-header" data-site-header>
+    <div class="site-header__inner">
+      <a class="site-brand" href="#top" aria-label="SecretClipping home">
+        <span class="site-brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" focusable="false">
+            <path d="M24 3 42 13.5v21L24 45 6 34.5v-21Z"></path>
+            <path d="M24 3v42M6 13.5 42 34.5M42 13.5 6 34.5"></path>
+            <circle cx="24" cy="24" r="4.5"></circle>
+          </svg>
+        </span>
+        <span class="site-brand__text">
+          <strong>SecretClipping</strong>
+          <small>Local creative studio</small>
+        </span>
+      </a>
+
+      <button class="site-nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Open navigation">
+        <span class="site-nav-toggle__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="site-nav-toggle__label">Menu</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" data-site-nav data-open="false" aria-label="Main navigation">
+        <a href="#top" aria-current="page">Home</a>
+        <a href="#features">Features</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#getting-started">Getting Started</a>
+        <a href="#documentation">Documentation</a>
+        <a href="#about">About</a>
+        <a href="#download">Download</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="site-hero" aria-labelledby="site-hero-title">
+      <div class="site-hero__ambient" aria-hidden="true">
+        <span class="site-ambient site-ambient--ice"></span>
+        <span class="site-ambient site-ambient--warm"></span>
+        <span class="site-ambient site-ambient--beam"></span>
+      </div>
+
+      <div class="site-hero__signature" aria-hidden="true">
+        <span class="site-hero__signature-word">SECRETCLIPPING</span>
+        <span class="site-hero__signature-glint"></span>
+      </div>
+
+      <div class="site-hero__inner">
+        <div class="site-hero__copy" data-reveal>
+          <div class="site-hero__brandline">
+            <span class="site-hero__brandline-mark" aria-hidden="true">SC</span>
+            <span class="site-hero__brandline-name">SECRETCLIPPING</span>
+            <span class="site-hero__brandline-rule" aria-hidden="true"></span>
+            <span class="site-hero__brandline-tag">Local creative studio</span>
+          </div>
+
+          <ul class="site-pills" aria-label="Product positioning">
+            <li>Local processing</li>
+            <li>Windows</li>
+            <li>Free &amp; open source</li>
+          </ul>
+
+          <h1 id="site-hero-title">Your videos. Your PC. Your best moments.</h1>
+
+          <p class="site-hero__lede">Turn long recordings into engaging short-form clips through intelligent video analysis, moment discovery and automatic editing.</p>
+
+          <div class="site-hero__actions">
+            <a class="site-button site-button--primary" href="#download">
+              <span>Download SecretClipping</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v10m0 0 4-4m-4 4L6 9M4 16h12"></path></svg>
+            </a>
+            <a class="site-button site-button--secondary" href="#workflow">
+              <span>See the flow</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11m0 0-4-4m4 4-4 4"></path></svg>
+            </a>
+          </div>
+
+          <p class="site-hero__note">No account. No subscription. Your media stays in the local project.</p>
+        </div>
+
+        <div class="site-hero__visual" data-reveal>
+          <div class="site-stage" role="img" aria-label="Illustrative workflow: a long video is analysed, moments are discovered, and short-form clips emerge.">
+            <span class="site-stage__caption">Illustrative workflow preview</span>
+
+            <svg class="site-flow-lines" viewBox="0 0 900 610" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="site-flow-gradient" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#9fc4df" stop-opacity="0.2"></stop>
+                  <stop offset="0.5" stop-color="#78b7cf" stop-opacity="0.85"></stop>
+                  <stop offset="1" stop-color="#d6b9c9" stop-opacity="0.28"></stop>
+                </linearGradient>
+              </defs>
+              <path d="M430 300 C500 300 520 170 630 150"></path>
+              <path d="M430 310 C530 330 550 300 650 305"></path>
+              <path d="M430 320 C510 360 540 470 630 470"></path>
+            </svg>
+
+            <div class="site-crystal-loop" aria-hidden="true">
+              <span class="site-crystal-loop__halo"></span>
+              <span class="site-crystal-loop__orbit site-crystal-loop__orbit--one"></span>
+              <span class="site-crystal-loop__orbit site-crystal-loop__orbit--two"></span>
+              <span class="site-crystal-loop__ribbon site-crystal-loop__ribbon--one"></span>
+              <span class="site-crystal-loop__ribbon site-crystal-loop__ribbon--two"></span>
+              <span class="site-crystal-loop__facet site-crystal-loop__facet--one"></span>
+              <span class="site-crystal-loop__facet site-crystal-loop__facet--two"></span>
+              <span class="site-crystal-loop__spark site-crystal-loop__spark--one"></span>
+              <span class="site-crystal-loop__spark site-crystal-loop__spark--two"></span>
+            </div>
+
+            <div class="site-source site-glass" data-float="slow">
+              <div class="site-source__head">
+                <span class="site-source__dot" aria-hidden="true"></span>
+                <span>LONG VIDEO</span>
+                <span class="site-source__duration">00:48:12</span>
+              </div>
+              <div class="site-source__frame">
+                <div class="site-source__horizon" aria-hidden="true"></div>
+                <div class="site-source__subject" aria-hidden="true"></div>
+                <div class="site-source__light" aria-hidden="true"></div>
+              </div>
+              <div class="site-source__timeline" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <div class="site-source__foot">
+                <span>Source recording</span>
+                <span class="site-source__scan">Scanning coverage</span>
+              </div>
+            </div>
+
+            <div class="site-core site-glass" data-float="core">
+              <span class="site-core__ring site-core__ring--outer" aria-hidden="true"></span>
+              <span class="site-core__ring site-core__ring--inner" aria-hidden="true"></span>
+              <span class="site-core__glyph" aria-hidden="true">
+                <svg viewBox="0 0 40 40" focusable="false"><path d="M20 2 35 11v18L20 38 5 29V11Z"></path><path d="M20 2v36M5 11l30 18M35 11 5 29"></path></svg>
+              </span>
+              <span class="site-core__label">VIDEO ANALYSIS</span>
+            </div>
+
+            <article class="site-clip site-clip--one site-glass" data-float="one">
+              <div class="site-clip__frame">
+                <span class="site-clip__glow" aria-hidden="true"></span>
+                <span class="site-clip__figure" aria-hidden="true"></span>
+              </div>
+              <div class="site-clip__meta">
+                <span class="site-clip__index">01</span>
+                <span class="site-clip__caption">“This is the part we keep.”</span>
+              </div>
+              <span class="site-clip__format">9:16</span>
+            </article>
+
+            <article class="site-clip site-clip--two site-glass" data-float="two">
+              <div class="site-clip__frame site-clip__frame--warm">
+                <span class="site-clip__glow" aria-hidden="true"></span>
+                <span class="site-clip__figure" aria-hidden="true"></span>
+              </div>
+              <div class="site-clip__meta">
+                <span class="site-clip__index">02</span>
+                <span class="site-clip__caption">Moment discovered</span>
+              </div>
+              <span class="site-clip__format">1:1</span>
+            </article>
+
+            <article class="site-clip site-clip--three site-glass" data-float="three">
+              <div class="site-clip__frame site-clip__frame--cool">
+                <span class="site-clip__glow" aria-hidden="true"></span>
+                <span class="site-clip__figure" aria-hidden="true"></span>
+              </div>
+              <div class="site-clip__meta">
+                <span class="site-clip__index">03</span>
+                <span class="site-clip__caption">Ready to export locally</span>
+              </div>
+              <span class="site-clip__format">4:5</span>
+            </article>
+
+            <span class="site-stage__discovery">MOMENT DISCOVERY</span>
+            <span class="site-stage__output">SHORT-FORM CLIPS</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-story" aria-labelledby="site-story-title">
+      <div class="site-story__inner">
+        <div class="site-story__head" data-reveal>
+          <span class="site-story__eyebrow">The SecretClipping flow</span>
+          <h2 id="site-story-title">From long recording to the moment that matters.</h2>
+          <p>An original illustrative journey through local analysis, moment discovery and short-form output. No creator footage, no invented results — only the flow the product is built around.</p>
+        </div>
+
+        <ol class="site-story__trail">
+          <li class="site-story__step site-story__step--source" data-reveal>
+            <div class="site-story__scene site-story__scene--source" aria-hidden="true">
+              <span class="site-story__film">
+                <i></i><i></i><i></i>
+              </span>
+              <span class="site-story__source-track"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="site-story__scene-glint"></span>
+            </div>
+            <div class="site-story__copy">
+              <span class="site-story__index">01 / Source</span>
+              <h3>Long video</h3>
+              <p>Start with the full recording, kept local in the project.</p>
+            </div>
+          </li>
+
+          <li class="site-story__step site-story__step--analysis" data-reveal>
+            <div class="site-story__scene site-story__scene--analysis" aria-hidden="true">
+              <span class="site-story__scope"><i></i><i></i></span>
+              <span class="site-story__wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+              <span class="site-story__scan"></span>
+            </div>
+            <div class="site-story__copy">
+              <span class="site-story__index">02 / Analysis</span>
+              <h3>Intelligent analysis</h3>
+              <p>Frames and audio are examined for structure and timing.</p>
+            </div>
+          </li>
+
+          <li class="site-story__step site-story__step--discovery" data-reveal>
+            <div class="site-story__scene site-story__scene--discovery" aria-hidden="true">
+              <span class="site-story__moment site-story__moment--a"><i></i></span>
+              <span class="site-story__moment site-story__moment--b"><i></i></span>
+              <span class="site-story__moment site-story__moment--c"><i></i></span>
+              <span class="site-story__selection"></span>
+            </div>
+            <div class="site-story__copy">
+              <span class="site-story__index">03 / Discovery</span>
+              <h3>Discovered moments</h3>
+              <p>Candidate moments surface as clear, reviewable selections.</p>
+            </div>
+          </li>
+
+          <li class="site-story__step site-story__step--output" data-reveal>
+            <div class="site-story__scene site-story__scene--output" aria-hidden="true">
+              <span class="site-story__phone"><i></i><i></i><i></i></span>
+              <span class="site-story__output-glow"></span>
+            </div>
+            <div class="site-story__copy">
+              <span class="site-story__index">04 / Output</span>
+              <h3>Short-form output</h3>
+              <p>Vertical-ready clips are prepared for local export.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="site-features" id="features" aria-labelledby="site-features-title">
+      <div class="site-features__inner">
+        <div class="site-section-head site-features__head" data-reveal>
+          <span class="site-section-head__eyebrow">Features</span>
+          <h2 id="site-features-title">Every stage, considered.</h2>
+          <p>Six connected capabilities, from the first frame of a long recording to a finished vertical clip. Each composition below is an original illustration of the workflow, not a fabricated application result. Genuine exported media appears in the showcase.</p>
+        </div>
+
+        <ol class="site-feature-list">
+          <li class="site-feature site-feature--source" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">01 / Understanding</span>
+              <h3>Full video understanding</h3>
+              <p>Bring in a local MP4 or a supported link and work from the imported timeline, not a guessed snapshot. Coverage is reported honestly when a section cannot be read.</p>
+              <ul class="site-feature__points">
+                <li>Full-timeline import</li>
+                <li>Visible coverage context</li>
+                <li>Local source handling</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative long recording timeline with eight scenes, a scanning line and coverage markers">
+              <div class="site-viz site-viz--source">
+                <div class="site-viz__wide site-glass">
+                  <div class="site-viz__wide-head"><span>LONG RECORDING</span><span>FULL TIMELINE</span></div>
+                  <div class="site-viz__film">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <span class="site-viz__scan"></span>
+                  </div>
+                  <div class="site-viz__ticks"><span>00:00</span><span>01:12</span><span>02:48</span><span>END</span></div>
+                </div>
+                <span class="site-viz__chip">Coverage reported</span>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+
+          <li class="site-feature site-feature--moments" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">02 / Discovery</span>
+              <h3>Moment discovery</h3>
+              <p>Review candidate windows grounded in transcript, audio and visual signals. The relationship between the long recording and each short selection stays visible while you decide.</p>
+              <ul class="site-feature__points">
+                <li>Candidate segments</li>
+                <li>Context-aware review</li>
+                <li>Ratings kept locally</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative moment discovery timeline with candidate markers and two review cards">
+              <div class="site-viz site-viz--moments">
+                <div class="site-viz__moment-line site-glass">
+                  <span class="site-marker site-marker--a"></span>
+                  <span class="site-marker site-marker--b"></span>
+                  <span class="site-marker site-marker--c is-selected"></span>
+                  <span class="site-marker site-marker--d"></span>
+                </div>
+                <div class="site-moment-cards">
+                  <div class="site-moment-card site-glass">
+                    <span>02:14</span>
+                    <strong>Dialogue beat</strong>
+                    <i class="site-meter site-meter--mid"></i>
+                  </div>
+                  <div class="site-moment-card site-moment-card--picked site-glass">
+                    <span>04:08</span>
+                    <strong>Reaction payoff</strong>
+                    <i class="site-meter site-meter--high"></i>
+                  </div>
+                </div>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+
+          <li class="site-feature site-feature--vertical" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">03 / Clips</span>
+              <h3>Short-form clips</h3>
+              <p>Turn a selected moment into a vertical composition with the layout and pacing you choose. Frames stay connected to the source instead of becoming anonymous exports.</p>
+              <ul class="site-feature__points">
+                <li>Vertical composition</li>
+                <li>Choice of focus</li>
+                <li>Source-linked editing</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative layered vertical video frames with a cinematic caption">
+              <div class="site-viz site-viz--verticals">
+                <div class="site-vert site-vert--back"><span></span></div>
+                <div class="site-vert site-vert--mid"><span></span></div>
+                <div class="site-vert site-vert--front site-glass">
+                  <span class="site-vert__time">00:08</span>
+                  <span class="site-vert__caption">a moment worth keeping</span>
+                </div>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+
+          <li class="site-feature site-feature--captions" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">04 / Editing</span>
+              <h3>Captions &amp; editing</h3>
+              <p>Burn in editable captions, adjust word timing and keep the caption file alongside the clip. Existing clips can be restyled without rediscovering the source moment.</p>
+              <ul class="site-feature__points">
+                <li>Editable word timing</li>
+                <li>Caption styles</li>
+                <li>SRT / WebVTT alongside MP4</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative caption preview with highlighted words and style swatches">
+              <div class="site-viz site-viz--captions">
+                <div class="site-caption-card site-glass">
+                  <span class="site-caption-card__kicker">CAPTION PREVIEW</span>
+                  <p><mark>that</mark> <mark>was</mark> <span>unexpected</span></p>
+                  <div class="site-word-row">
+                    <span>that</span><span>was</span><span class="is-active">unexpected</span><span>wait</span>
+                  </div>
+                </div>
+                <div class="site-style-swatches" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i>
+                </div>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+
+          <li class="site-feature site-feature--facecam" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">05 / Framing</span>
+              <h3>Facecam &amp; gameplay</h3>
+              <p>Choose from eleven native layouts, use the automatic facecam finder or draw your own boxes, then fine-tune the speaker size. The gameplay and facecam relationship stays in your control.</p>
+              <ul class="site-feature__points">
+                <li>Eleven layout catalog</li>
+                <li>Automatic or manual boxes</li>
+                <li>Speaker size control</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative gameplay frame with a facecam inset and layout preset dots">
+              <div class="site-viz site-viz--facecam">
+                <div class="site-game-frame site-glass">
+                  <span class="site-game-frame__label">GAMEPLAY</span>
+                  <div class="site-facecam-box"><span>FACE</span></div>
+                  <div class="site-game-frame__hud" aria-hidden="true"><i></i><i></i><i></i></div>
+                </div>
+                <div class="site-layout-dots" aria-hidden="true">
+                  <span class="is-active"></span><span></span><span></span><span></span><span></span>
+                </div>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+
+          <li class="site-feature site-feature--delivery" data-reveal>
+            <div class="site-feature__copy">
+              <span class="site-feature__index">06 / Delivery</span>
+              <h3>Export &amp; delivery</h3>
+              <p>Save the finished MP4 and its subtitle file into the local library. There is no account, no upload and no auto-posting; publishing stays with you.</p>
+              <ul class="site-feature__points">
+                <li>Local MP4 output</li>
+                <li>Subtitle file included</li>
+                <li>No posting integration</li>
+              </ul>
+            </div>
+            <div class="site-feature__visual" role="img" aria-label="Illustrative final clip and subtitle cards resting on a delivery tray">
+              <div class="site-viz site-viz--delivery">
+                <div class="site-file-card site-file-card--video site-glass">
+                  <span>MP4</span><strong>Final clip</strong><small>Local library</small>
+                </div>
+                <div class="site-file-card site-file-card--subs site-glass">
+                  <span>SRT / VTT</span><strong>Caption file</strong><small>Alongside the clip</small>
+                </div>
+                <div class="site-delivery-tray"></div>
+              </div>
+              <span class="site-viz-note">Illustrative visualization</span>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="site-showcase" id="showcase" aria-labelledby="site-showcase-title">
+      <div class="site-showcase__inner">
+        <div class="site-section-head" data-reveal>
+          <span class="site-section-head__eyebrow">Showcase</span>
+          <h2 id="site-showcase-title">Real output, clearly labelled.</h2>
+          <p>One current-engine render and one build comparison below are genuine locally generated assets. The category scenes are original illustrations, not claimed software outputs.</p>
+        </div>
+
+        <div class="site-showcase__spotlight" data-reveal>
+          <div class="site-video-shell site-glass">
+            <video class="site-video" data-site-video controls muted playsinline preload="none" poster="./assets/media/showcase-current-render-poster.jpg" aria-label="Current engine sample: stacked facecam layout with burned-in captions">
+              <source src="./assets/media/showcase-current-render.mp4" type="video/mp4">
+              This browser does not support HTML video.
+            </video>
+            <p class="site-video-fallback" data-video-fallback hidden>The sample video could not be loaded here. The poster remains visible; no other media request is made.</p>
+            <span class="site-media-tag">Genuine current-engine render</span>
+          </div>
+          <div class="site-showcase__spotlight-copy">
+            <h3>Current engine sample</h3>
+            <p>An eight-second exported clip using the stacked facecam layout and burned-in captions, rendered locally at 1080×1920. The poster is a frame from the same render. This is an exported output, not raw source footage.</p>
+            <p class="site-showcase__fine">The source segment comes from a public livestream already present in the project evidence. No new third-party media was fetched for this website.</p>
+          </div>
+        </div>
+
+        <div class="site-showcase__categories" aria-label="Illustrative showcase categories" data-reveal>
+          <article class="site-category site-category--gaming" role="img" aria-label="Illustrative gaming category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Gaming</strong><small>Illustrative scene</small></span>
+          </article>
+          <article class="site-category site-category--openworld" role="img" aria-label="Illustrative open-world gameplay category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Open-world gameplay</strong><small>Illustrative scene</small></span>
+          </article>
+          <article class="site-category site-category--facecam" role="img" aria-label="Illustrative facecam category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Facecam</strong><small>Illustrative scene</small></span>
+          </article>
+          <article class="site-category site-category--podcast" role="img" aria-label="Illustrative podcast category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Podcasts</strong><small>Illustrative scene</small></span>
+          </article>
+          <article class="site-category site-category--talking" role="img" aria-label="Illustrative talking-video category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Talking videos</strong><small>Illustrative scene</small></span>
+          </article>
+          <article class="site-category site-category--reactions" role="img" aria-label="Illustrative reactions category scene">
+            <span class="site-category__scene"><i></i><i></i><i></i></span>
+            <span class="site-category__meta"><strong>Reactions</strong><small>Illustrative scene</small></span>
+          </article>
+        </div>
+
+        <div class="site-compare site-glass" data-compare data-reveal>
+          <div class="site-compare__intro">
+            <span class="site-section-head__eyebrow">Comparison</span>
+            <h3>Original build vs current build</h3>
+            <p>Same livestream segment, same source range and frame time. This compares a reconstructed original-build output with a current-build export after the facecam framing fix. The left side is not raw source footage.</p>
+          </div>
+          <div class="site-compare__stage">
+            <div class="site-compare__frame">
+              <img class="site-compare__image site-compare__image--after" src="./assets/media/compare-current-build.jpg" alt="Current build export frame with corrected facecam framing">
+              <img class="site-compare__image site-compare__image--before" src="./assets/media/compare-original-build.jpg" alt="Original build reconstruction of the same livestream segment">
+              <span class="site-compare__badge site-compare__badge--before" aria-hidden="true">Original build</span>
+              <span class="site-compare__badge site-compare__badge--after" aria-hidden="true">Current build</span>
+              <span class="site-compare__handle" aria-hidden="true"><i></i></span>
+              <input class="site-compare__range" type="range" min="0" max="100" value="50" step="1" aria-label="Compare original build and current build" aria-describedby="site-compare-help" aria-valuetext="50 percent original build, 50 percent current build">
+            </div>
+            <p class="site-compare__help" id="site-compare-help">Drag the handle or use the arrow keys. Genuine local render comparison, not raw footage versus a final clip.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-workflow site-workflow--full site-guide-section" id="workflow" aria-labelledby="site-workflow-title">
+      <div class="site-guide-inner">
+        <div class="site-section-head site-guide-head" data-reveal>
+          <span class="site-section-head__eyebrow">How It Works</span>
+          <h2 id="site-workflow-title">From long recording to considered clip.</h2>
+          <p>Five connected stages take a full source from import to local delivery. The compositions below explain the workflow; they are original illustrations, not screenshots of a fabricated result.</p>
+          <p class="site-guide-note">Local media analysis · Honest coverage · User review</p>
+        </div>
+
+        <ol class="site-flow-list">
+          <li class="site-flow-step" data-reveal>
+            <div class="site-flow-step__copy">
+              <span class="site-flow-step__number">01</span>
+              <h3>Import your video</h3>
+              <p>Use an MP4 from your own computer or supply a supported YouTube, Twitch or Kick link. For a stream that is live now, the Live clipping panel accepts YouTube Live and Twitch links. Every source is handled across its full timeline; there is no partial-source picker.</p>
+              <ul class="site-flow-step__facts">
+                <li>Local MP4 upload</li>
+                <li>Supported source links</li>
+                <li>Full-timeline import</li>
+              </ul>
+            </div>
+            <div class="site-flow-step__visual site-glass">
+              <div class="guide-art guide-art--import" role="img" aria-label="Illustrative local file and supported link cards arriving on a glass import tray">
+                <div class="guide-art__glass guide-import-tray">
+                  <span class="guide-art__bar guide-art__bar--blue"></span>
+                  <span class="guide-art__bar guide-art__bar--cyan"></span>
+                  <span class="guide-art__bar guide-art__bar--rose"></span>
+                  <span class="guide-art__label">Import tray</span>
+                </div>
+                <div class="guide-art__glass guide-import-card">
+                  <span class="guide-art__filemark">MP4</span>
+                  <span><strong>Local video file</strong><small>Uploaded from your computer</small></span>
+                  <span class="guide-art__label">File</span>
+                </div>
+                <div class="guide-art__glass guide-import-card guide-import-card--link">
+                  <span class="guide-art__linkmark">URL</span>
+                  <span><strong>Supported link</strong><small>YouTube · Twitch · Kick</small></span>
+                  <span class="guide-art__label">Link</span>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="site-flow-step" data-reveal>
+            <div class="site-flow-step__copy">
+              <span class="site-flow-step__number">02</span>
+              <h3>Video understanding</h3>
+              <p>The software reviews bounded chunks across the imported source. Word-timed captions are used when available; otherwise a local speech model can transcribe. Loudness changes, raised voice and transcript cues contribute evidence. Fast, Deep and Strong are offered; Strong is selected by default and uses the full-coverage evidence-first path. Deep mode can add motion and cut density, with an optional local model reading surrounding transcript context. Missing signals are reported rather than invented.</p>
+              <ul class="site-flow-step__facts">
+                <li>Transcript and audio cues</li>
+                <li>Optional visual review</li>
+                <li>Visible coverage context</li>
+              </ul>
+            </div>
+            <div class="site-flow-step__visual site-glass">
+              <div class="guide-art guide-art--understanding" role="img" aria-label="Illustrative scanning line crossing a video frame above a full-timeline coverage track">
+                <div class="guide-art__glass guide-understand-frame">
+                  <div class="guide-understand-frame__scene"><i></i><i></i></div>
+                  <span class="guide-understand-frame__beam"></span>
+                  <div class="guide-understand-frame__bars">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
+                <div class="guide-art__glass guide-understand-lane">
+                  <span class="guide-art__label">Coverage</span>
+                  <span class="guide-understand-lane__track"><span></span></span>
+                  <span class="guide-art__label">Full timeline</span>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="site-flow-step" data-reveal>
+            <div class="site-flow-step__copy">
+              <span class="site-flow-step__number">03</span>
+              <h3>Moment discovery</h3>
+              <p>Candidate windows are ranked from measured transcript, audio and optional visual signals, then snapped to sentence boundaries inside your minimum and maximum length. Moment-mix choices favour different evidence, and star ratings can adapt local ranking weights over time. The result is a review list, not a guaranteed viral prediction.</p>
+              <ul class="site-flow-step__facts">
+                <li>Evidence-backed candidates</li>
+                <li>Sentence-boundary snapping</li>
+                <li>Local preference learning</li>
+              </ul>
+            </div>
+            <div class="site-flow-step__visual site-glass">
+              <div class="guide-art guide-art--discovery" role="img" aria-label="Illustrative discovery timeline with three candidate markers and review cards">
+                <div class="guide-art__glass guide-discovery-board">
+                  <div class="guide-discovery-board__time"><span>00:00</span><span>Candidate timeline</span><span>END</span></div>
+                  <div class="guide-discovery-track"><i></i><i></i><i></i></div>
+                  <div class="guide-discovery-cards">
+                    <div class="guide-discovery-card guide-discovery-card--selected"><strong>Dialogue beat</strong><span class="guide-art__bar guide-art__bar--blue"></span><span class="guide-art__bar"></span></div>
+                    <div class="guide-discovery-card"><strong>Audio spike</strong><span class="guide-art__bar guide-art__bar--cyan"></span><span class="guide-art__bar"></span></div>
+                    <div class="guide-discovery-card"><strong>Reaction</strong><span class="guide-art__bar guide-art__bar--rose"></span><span class="guide-art__bar"></span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="site-flow-step" data-reveal>
+            <div class="site-flow-step__copy">
+              <span class="site-flow-step__number">04</span>
+              <h3>Review and edit</h3>
+              <p>Open saved clips to preview the framing and captions. The saved editor supports eleven layouts, a speaker-size control, adjustable facecam position, editable caption words and style changes. You can trim a saved clip, import subtitles, adjust headings and apply changes to one clip or to the saved clips from the same source. Re-editing reuses the source and word timings rather than rediscovering moments.</p>
+              <ul class="site-flow-step__facts">
+                <li>Eleven layouts</li>
+                <li>Editable captions</li>
+                <li>Trim and re-edit</li>
+              </ul>
+            </div>
+            <div class="site-flow-step__visual site-glass">
+              <div class="guide-art guide-art--edit" role="img" aria-label="Illustrative vertical clip beside layout and caption editing controls">
+                <div class="guide-art__glass guide-edit-frame">
+                  <div class="guide-edit-frame__video"><span></span></div>
+                  <span class="guide-edit-frame__caption">Editable caption line</span>
+                </div>
+                <div class="guide-art__glass guide-edit-tools">
+                  <span class="guide-art__label">Editing controls</span>
+                  <div class="guide-edit-tools__row"><span>Layout</span><span class="guide-art__bar guide-art__bar--blue"></span></div>
+                  <div class="guide-edit-tools__row"><span>Facecam</span><span class="guide-art__bar guide-art__bar--cyan"></span></div>
+                  <div class="guide-edit-tools__row"><span>Caption</span><span class="guide-edit-swatches"><i></i><i></i><i></i></span></div>
+                </div>
+              </div>
+            </div>
+          </li>
+
+          <li class="site-flow-step" data-reveal>
+            <div class="site-flow-step__copy">
+              <span class="site-flow-step__number">05</span>
+              <h3>Export your clips</h3>
+              <p>Finished clips are encoded locally as MP4 with subtitle files alongside them. Export settings include resolution, source quality and a choice of hardware or CPU encoding where available. Files stay in the local project library. There is no account, upload, auto-posting or scheduling; publishing remains a separate decision you make elsewhere.</p>
+              <ul class="site-flow-step__facts">
+                <li>Local MP4 output</li>
+                <li>SRT / WebVTT subtitles</li>
+                <li>No auto-posting</li>
+              </ul>
+            </div>
+            <div class="site-flow-step__visual site-glass">
+              <div class="guide-art guide-art--export" role="img" aria-label="Illustrative MP4 and subtitle files resting on a local export tray">
+                <div class="guide-art__glass guide-export-tray">
+                  <span class="guide-art__label">Local project library</span>
+                </div>
+                <div class="guide-art__glass guide-export-file">
+                  <span class="guide-art__format">MP4</span>
+                  <span><strong>Finished clip</strong><small>Encoded on this computer</small></span>
+                  <span class="guide-art__localmark">Local</span>
+                </div>
+                <div class="guide-art__glass guide-export-file guide-export-file--subs">
+                  <span class="guide-art__format">SRT</span>
+                  <span><strong>Subtitle file</strong><small>WebVTT also available</small></span>
+                  <span class="guide-art__localmark">Local</span>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="site-getting-started site-guide-section" id="getting-started" aria-labelledby="site-getting-started-title">
+      <div class="site-guide-inner">
+        <div class="site-section-head site-guide-head" data-reveal>
+          <span class="site-section-head__eyebrow">Getting Started</span>
+          <h2 id="site-getting-started-title">A careful first run, in seven steps.</h2>
+          <p>This guide describes the workflow that can be verified in the current source repository. It does not promise a compiled installer, a downloaded package from this website or an automatic updater daemon.</p>
+        </div>
+
+        <div class="site-start-layout">
+          <aside class="site-start-aside" data-reveal>
+            <div class="site-start-aside__card">
+              <span class="site-start-aside__mark">01</span>
+              <h3>Before you begin</h3>
+              <p>Use a Windows computer with a B: drive and enough free space for application files, caches and local media. The Windows setup script checks for 64-bit Windows and roughly 6 GB of free space.</p>
+              <ul class="site-start-aside__facts">
+                <li>The setup entry point is a plain-text <code>NeonClipping-Setup.bat</code>, not a Setup.exe.</li>
+                <li>The app is a Python/FastAPI source application launched from a local virtual environment.</li>
+                <li>GPU acceleration, Ollama and Node/Deno are optional, not required.</li>
+              </ul>
+              <p class="site-guide-note">Illustrative guide layout</p>
+            </div>
+          </aside>
+
+          <ol class="site-start-list">
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">1</span>
+              <div class="site-start-step__body">
+                <h3>Identify the verified distribution</h3>
+                <p>The repository contains <code>NeonClipping-Setup.bat</code>, <code>install.ps1</code>, <code>run.ps1</code>, <code>install.sh</code> and <code>run.sh</code>. The Windows <code>.bat</code> is a text bootstrapper that runs a local <code>install.ps1</code> when present, or downloads that script when it is not. This public website does not supply a release package.</p>
+                <ul class="site-start-step__facts"><li>No Setup.exe claimed here</li><li>No download offered on this page</li></ul>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">2</span>
+              <div class="site-start-step__body">
+                <h3>Prepare the Windows environment</h3>
+                <p>Use 64-bit Windows with a B: drive, PowerShell 5.1 or newer, Python 3.10–3.13 and FFmpeg/ffprobe available. Python 3.11+ is recommended because yt-dlp has deprecated 3.10. An NVIDIA GPU can speed export and speech work, but CPU fallback exists.</p>
+                <p class="guide-tip"><strong>Tip:</strong> If FFmpeg is missing, the installer can place a portable copy in the install folder, and the app has a static-ffmpeg fallback. Node/Deno and Ollama are optional extras.</p>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">3</span>
+              <div class="site-start-step__body">
+                <h3>Get the source files</h3>
+                <p>For the source workflow, clone the repository into a folder on B:. Alternatively, use the existing published setup script if you already have it from the project's own release page. Do not treat this website as a download source.</p>
+                <pre class="guide-command"><span># source checkout, if you choose that route</span>
+git clone https://github.com/iamajmeena/neonclipping
+cd neonclipping</pre>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">4</span>
+              <div class="site-start-step__body">
+                <h3>Create the environment and install dependencies</h3>
+                <p>The Windows source launcher creates a <code>.venv</code> and installs the pinned requirements on first run. The setup script instead installs application files under <code>B:\SecretClipping\installed</code>, creates its virtual environment and installs the same dependency list.</p>
+                <pre class="guide-command"><span># Windows source launch: first run prepares .venv</span>
+.\run.ps1</pre>
+                <p class="guide-tip"><strong>Tip:</strong> Keep the install folder. It is the location the project's own removal instructions refer to, and it holds the generated launcher.</p>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">5</span>
+              <div class="site-start-step__body">
+                <h3>Launch SecretClipping</h3>
+                <p>Open the generated Desktop shortcut or the generated <code>Start-NeonClipping.bat</code>. From a source checkout, <code>.\run.ps1</code> opens the local browser address automatically. The default interface address is <code>http://127.0.0.1:8770</code>.</p>
+                <p class="guide-tip"><strong>Tip:</strong> If port 8770 is busy, the source Windows launcher tries 8771. The port can also be set with <code>NEONCLIPPING_PORT</code>.</p>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">6</span>
+              <div class="site-start-step__body">
+                <h3>Import a video and begin</h3>
+                <p>Choose Upload video for a local MP4, or paste a supported YouTube, Twitch or Kick link. Set the clip length bounds, source quality, layout and caption language, then press Make clips. Link-based work fetches the source from that platform; a local MP4 stays in the local project.</p>
+                <p class="guide-tip"><strong>Tip:</strong> If a YouTube bot check appears, the documented fixes are to use Upload video, supply browser cookies only through the explicit settings, or change network. No hidden cookie access is part of the documented flow.</p>
+              </div>
+            </li>
+
+            <li class="site-start-step" data-reveal>
+              <span class="site-start-step__index">7</span>
+              <div class="site-start-step__body">
+                <h3>Review, export and locate output</h3>
+                <p>Preview each candidate under Make clips, then open My clips to edit, trim or export again. Completed MP4 and subtitle files are written into the local project data area. Keep the original source file there if you want to re-edit saved clips later.</p>
+                <p class="guide-tip"><strong>Tip:</strong> Failed jobs and stalled-job diagnostics are written locally to <code>data/errors.log</code>. Review it before asking for help; nothing in this website reads that file.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-docs site-guide-section" id="documentation" aria-labelledby="site-documentation-title">
+      <div class="site-guide-inner">
+        <div class="site-section-head site-guide-head" data-reveal>
+          <span class="site-section-head__eyebrow">Documentation</span>
+          <h2 id="site-documentation-title">A small library that can grow.</h2>
+          <p>Eleven compact topics cover the verified product today. Search runs entirely in this page, with no backend, external API or dependency. Without JavaScript, every topic remains readable below.</p>
+        </div>
+
+        <div class="site-docs__layout">
+          <aside class="site-docs__side" aria-label="Documentation navigation and search">
+            <div class="site-doc-search">
+              <label for="site-doc-search-input">Search documentation</label>
+              <div class="site-doc-search__field">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 5 5"></path></svg>
+                <input id="site-doc-search-input" data-doc-search type="search" placeholder="Try captions, export, facecam" aria-describedby="site-doc-search-help site-doc-search-status" aria-controls="site-doc-results site-doc-articles" autocomplete="off">
+              </div>
+              <p class="site-doc-search__help" id="site-doc-search-help">Searches topic titles, summaries and keywords on this page.</p>
+              <p class="site-doc-search__status" id="site-doc-search-status" role="status" aria-live="polite">11 topics available.</p>
+              <div class="site-doc-results" id="site-doc-results" data-doc-results hidden></div>
+              <button class="site-doc-clear" id="site-doc-search-clear" data-doc-clear type="button" hidden>Clear search</button>
+            </div>
+
+            <nav class="site-doc-nav" aria-label="Documentation topics">
+              <a href="#doc-requirements" data-doc-nav-link>Requirements <span>01</span></a>
+              <a href="#doc-video-inputs" data-doc-nav-link>Video inputs <span>02</span></a>
+              <a href="#doc-processing" data-doc-nav-link>Processing <span>03</span></a>
+              <a href="#doc-clip-discovery" data-doc-nav-link>Clip discovery <span>04</span></a>
+              <a href="#doc-editing" data-doc-nav-link>Editing <span>05</span></a>
+              <a href="#doc-captions" data-doc-nav-link>Captions <span>06</span></a>
+              <a href="#doc-facecam-gameplay" data-doc-nav-link>Facecam &amp; gameplay <span>07</span></a>
+              <a href="#doc-export" data-doc-nav-link>Export <span>08</span></a>
+              <a href="#doc-troubleshooting" data-doc-nav-link>Troubleshooting <span>09</span></a>
+              <a href="#doc-updating" data-doc-nav-link>Updating <span>10</span></a>
+              <a href="#doc-uninstalling" data-doc-nav-link>Uninstalling <span>11</span></a>
+            </nav>
+            <noscript><p class="site-doc-search__help">Search needs JavaScript. All documentation topics below are still available.</p></noscript>
+          </aside>
+
+          <div class="site-doc-articles" id="site-doc-articles">
+            <article class="site-doc-article" id="doc-requirements" data-doc-entry data-doc-title="Requirements" data-doc-summary="Windows, B: drive, Python, FFmpeg, optional GPU and optional Ollama." data-doc-keywords="system environment python ffmpeg disk node deno gpu" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Setup</span><span>Verified from repository scripts</span></div>
+              <h3>Requirements</h3>
+              <p>The Windows setup path expects 64-bit Windows with a mandatory B: drive. The setup script checks for roughly 6 GB of free space and supports Python 3.10 through 3.13; Python 3.11 or newer is recommended for continued yt-dlp updates.</p>
+              <ul>
+                <li>PowerShell 5.1 or newer for the Windows setup script.</li>
+                <li>FFmpeg and ffprobe on PATH, or a portable/static fallback where implemented.</li>
+                <li>Optional NVIDIA GPU for NVENC and faster speech work; CPU fallback exists.</li>
+                <li>Optional Node or Deno for some source-quality paths, and optional Ollama with a local model for AI titles and scores.</li>
+              </ul>
+              <p class="site-doc-article__note">The repository also contains Mac/Linux scripts, but this source tree pins storage to B:. Treat cross-platform behaviour as unresolved rather than a verified release promise.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-video-inputs" data-doc-entry data-doc-title="Video inputs" data-doc-summary="Local MP4 uploads, YouTube, Twitch and Kick links, plus live YouTube Live and Twitch sessions." data-doc-keywords="mp4 upload youtube twitch kick link live source quality format" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Inputs</span><span>Capability</span></div>
+              <h3>Video inputs</h3>
+              <p>Upload an MP4 from your computer or paste a YouTube, Twitch or Kick link. Finished videos are imported across the full timeline. Live clipping accepts YouTube Live and Twitch links while the stream is active.</p>
+              <ul>
+                <li>Source quality defaults to 1080p for linked video, with higher-quality choices where the platform provides them.</li>
+                <li>There is no built-in duration cap in the import path; technical limits are reported when a section cannot be read.</li>
+                <li>Link import fetches the source from the platform. A local upload is handled in the local project.</li>
+              </ul>
+              <p class="site-doc-article__note">Do not assume every codec or container works. MP4 upload and the listed link hosts are the verified input methods.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-processing" data-doc-entry data-doc-title="Processing" data-doc-summary="Fast, Deep and Strong modes, transcript and audio signals, optional motion analysis, progress and coverage reporting." data-doc-keywords="fast deep strong analysis progress coverage transcript audio whisper local" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Engine</span><span>Capability</span></div>
+              <h3>Processing</h3>
+              <p>Fast mode scans bounded chunks across the source using transcript and audio evidence. Deep mode downloads the whole linked video and can add optical-flow motion and cut density. Strong, the currently selected default, uses the full-coverage evidence-first path. Local speech recognition is used when source captions are unavailable.</p>
+              <ul>
+                <li>Make clips shows live progress and adds finished clips one by one.</li>
+                <li>Missing captions, unreadable frames and failed chunks are reported instead of silently skipped.</li>
+                <li>Visual review is optional and off by default; it reads a few sampled frames through a compatible local model if installed.</li>
+                <li>Network activity can include source fetching, dependency or update checks, and first-use speech model downloads.</li>
+              </ul>
+              <p class="site-doc-article__note">Clip analysis and encoding run on the computer. That does not mean the application makes no network requests at all.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-clip-discovery" data-doc-entry data-doc-title="Clip discovery" data-doc-summary="Candidate ranking from measured signals, sentence snapping, moment mix and local star-rating feedback." data-doc-keywords="moments candidates ranking signals min max ratings learning" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Discovery</span><span>Capability</span></div>
+              <h3>Clip discovery</h3>
+              <p>Candidates are proposed from loudness jumps, raised voice, transcript phrases and, in Deep mode, motion and cut density. An optional local model reads transcript context only. Windows are snapped toward sentence boundaries and filtered by your minimum and maximum length.</p>
+              <ul>
+                <li>Moment-mix choices bias discovery toward dialogue, action, balanced evidence or earlier evidence-first ranking.</li>
+                <li>Star ratings are stored locally and can refine local ranking weights after enough varied feedback.</li>
+                <li>Action cues are simple heuristics, not semantic recognition of a specific event.</li>
+              </ul>
+              <p class="site-doc-article__note">Review before posting. The project explicitly describes these as local curation rules, not viral predictions.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-editing" data-doc-entry data-doc-title="Editing" data-doc-summary="Saved-clip editor, eleven layouts, trim ranges, caption words and re-editing without rediscovery." data-doc-keywords="edit saved clips trim layouts captions reedit apply all" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Workflow</span><span>Capability</span></div>
+              <h3>Editing</h3>
+              <p>Open My clips and choose Edit clip. The saved editor offers eleven speaker layouts, a speaker-size control, facecam placement, editable subtitle words, caption style and height, plus heading and extra style options.</p>
+              <ul>
+                <li>Apply changes to one clip or to saved clips from the same source.</li>
+                <li>Trim a saved clip within a 3–180 second range; subtitles move with the cut.</li>
+                <li>Re-editing reuses the saved source, range and word list rather than finding moments again.</li>
+                <li>Keep the original source in the local data folder when you plan to re-edit later.</li>
+              </ul>
+              <p class="site-doc-article__note">Changing start/end or spoken language is a separate trim or transcription workflow, not part of a layout-only re-edit.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-captions" data-doc-entry data-doc-title="Captions" data-doc-summary="Word-timed captions, five styles, editable words, import and export, 52 Whisper languages plus Hinglish with documented caveats." data-doc-keywords="subtitles srt webvtt ass language hinglish timing styles words" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Captions</span><span>Capability</span></div>
+              <h3>Captions</h3>
+              <p>Captions are word-timed and editable. Five named styles are available, and subtitle files can be imported as SRT, ASS or WebVTT. SRT and WebVTT can be exported alongside the MP4.</p>
+              <ul>
+                <li>The menu offers 52 Whisper languages, plus an Auto option and Hinglish as a separate transliteration choice.</li>
+                <li>When YouTube provides captions in the spoken language, they are used instead of local recognition.</li>
+                <li>Without source captions, a local speech model is required and can be slow on CPU.</li>
+                <li>Imported files may have estimated within-cue word timing; split, merge and shift controls are available.</li>
+              </ul>
+              <p class="site-doc-article__note">Accuracy follows the source. Fonts installed on your computer affect rendering, and right-to-left scripts have only basic support.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-facecam-gameplay" data-doc-entry data-doc-title="Facecam and gameplay" data-doc-summary="Eleven layouts, optional automatic facecam finder, manual boxes and a speaker-size control." data-doc-keywords="facecam gameplay layouts yunet boxes presets safe zones" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Framing</span><span>Capability</span></div>
+              <h3>Facecam and gameplay</h3>
+              <p>Eleven native compositions cover facecam above or below gameplay, blurred fill, cropped full-screen, gameplay only, corner overlays, circular facecam and side-by-side arrangements. Presets are starting points; you can draw face and gameplay boxes yourself.</p>
+              <ul>
+                <li>Automatic Find my facecam inspects sampled frames with a small local YuNet model and can answer “not found”.</li>
+                <li>Face and game regions can be selected independently, with a speaker-size slider.</li>
+                <li>Platform safe zones are preview-only guides.</li>
+              </ul>
+              <p class="site-doc-article__note">Automatic detection is not perfect. A preset in the wrong corner can frame the wrong area, and some boxes cover only the face inside a wider webcam view.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-export" data-doc-entry data-doc-title="Export" data-doc-summary="Local MP4 delivery, subtitle files, resolution and source-quality settings, encoder fallback and output location." data-doc-keywords="export mp4 srt webvtt resolution encoder local files output" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Delivery</span><span>Capability</span></div>
+              <h3>Export</h3>
+              <p>Finished clips are written locally as MP4 files, with subtitle files available alongside them. Resolution is separate from source quality: a higher export size cannot add detail the imported source does not contain.</p>
+              <ul>
+                <li>NVENC is used where available, with VideoToolbox or x264 fallback paths.</li>
+                <li><code>NEONCLIPPING_CPU=1</code> forces CPU work; <code>NEONCLIPPING_ENCODER</code> can select an encoder explicitly.</li>
+                <li>Output remains in the local project data area; the application does not post to social platforms.</li>
+              </ul>
+              <p class="site-doc-article__note">Previous MP4 versions are kept and the library shows the latest version. Preserve source files if you intend to re-edit.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-troubleshooting" data-doc-entry data-doc-title="Troubleshooting" data-doc-summary="Startup, import, captions, facecam, export, storage, dependency and log-collection guidance." data-doc-keywords="problem error logs bot check python ffmpeg disk captions export network" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Support</span><span>Verified behaviour</span></div>
+              <h3>Troubleshooting</h3>
+              <p>Start with the verifiable basics: confirm the B: drive and free space, Python version, FFmpeg availability and whether the source is a local file or a link-hosted video.</p>
+              <ul>
+                <li>For YouTube bot checks, the documented options are Upload video, explicit browser-cookie settings or a different network.</li>
+                <li>For missing captions, import a subtitle file or expect slower local recognition.</li>
+                <li>For framing problems, draw face/game boxes manually instead of relying on a preset.</li>
+                <li>For export failures, check disk space and try the CPU encoder when GPU acceleration is unavailable.</li>
+                <li>Failed jobs and stalled jobs are written to <code>data/errors.log</code> locally; diagnostics are redacted before any optional sharing.</li>
+              </ul>
+              <p class="site-doc-article__note">No support channel or guarantee is claimed here. Do not send private media or cookies when sharing diagnostics.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-updating" data-doc-entry data-doc-title="Updating" data-doc-summary="In-app update banner, page-session check, git-checkout exception and preserved user data." data-doc-keywords="update banner github git pull backup restart automatic" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Maintenance</span><span>Verified behaviour</span></div>
+              <h3>Updating</h3>
+              <p>When the application page is open, it checks the project's current commit and can show an update banner. Update now applies it, or an optional short countdown can do so when no clip job is busy. The check and countdown are page-session behaviour, not a background daemon.</p>
+              <ul>
+                <li>User data, models and the virtual environment are preserved.</li>
+                <li>Replaced program files are backed up in <code>.update-backup/</code> before the application restarts.</li>
+                <li>Git checkouts are never updated in place; the application reports that they should use <code>git pull</code>.</li>
+              </ul>
+              <p class="site-doc-article__note">Updates require network access to the source repository. This website does not host or trigger an update.</p>
+            </article>
+
+            <article class="site-doc-article" id="doc-uninstalling" data-doc-entry data-doc-title="Uninstalling" data-doc-summary="Manual removal of the install folder and shortcut, while distinguishing program files, user data and optional tools." data-doc-keywords="uninstall remove data models shortcut installed optional dependencies" tabindex="-1">
+              <div class="site-doc-article__meta"><span>Maintenance</span><span>Verified behaviour</span></div>
+              <h3>Uninstalling</h3>
+              <p>The documented removal method is manual: delete the install folder and the Desktop shortcut. For the Windows setup script, the install folder is <code>B:\SecretClipping\installed</code>.</p>
+              <ul>
+                <li>Decide separately what to do with local clips, settings, models and project files before deleting anything.</li>
+                <li>Optional tools installed by the setup path, such as Python packages, Deno or Ollama, may remain outside the install folder.</li>
+                <li>A source checkout can be removed as a folder; no uninstall routine is implemented.</li>
+              </ul>
+              <p class="site-doc-article__note">Do not delete shared B: files simply because their names look related. Back up user data first.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-about site-guide-section" id="about" aria-labelledby="site-about-title">
+      <div class="site-guide-inner">
+        <div class="site-section-head site-guide-head" data-reveal>
+          <span class="site-section-head__eyebrow">About</span>
+          <h2 id="site-about-title">A local studio for the moment inside the recording.</h2>
+          <p>SecretClipping is a source-available desktop workflow for turning long videos into short, captioned clips. It is built around measured evidence, user review and files that stay in the local project.</p>
+        </div>
+
+        <div class="site-about__lead" data-reveal>
+          <div class="site-about__statement">
+            <h3>Long videos hold more good moments than anyone has time to scrub for.</h3>
+            <p>The project's purpose is to narrow a full recording to a small set of reviewable candidates, then give the creator precise control over framing, captions and delivery. It does not promise to know what will become popular. The final judgement stays with the person who made the video.</p>
+            <p><a class="site-text-link" href="#privacy">Privacy philosophy</a> &nbsp;·&nbsp; <a class="site-text-link" href="#credits">Credits &amp; licensing</a></p>
+          </div>
+          <div class="site-about__orb" role="img" aria-label="Illustrative crystal form suggesting a long timeline resolved into one clear clip">
+            <span>Full timeline</span>
+            <span>Considered clip</span>
+          </div>
+        </div>
+
+        <div class="site-about__principles">
+          <article class="site-principle" data-reveal>
+            <span>01 / Mission</span>
+            <h4>Reduce the search, not the judgement</h4>
+            <p>Transcript, audio and optional visual signals help surface candidate windows. A person still reviews, edits and decides what is worth sharing.</p>
+          </article>
+          <article class="site-principle" data-reveal>
+            <span>02 / Method</span>
+            <h4>Grounded, reportable evidence</h4>
+            <p>Coverage and missing signals are described honestly. Heuristics rank moments; they do not claim to recognise a complete real-world event.</p>
+          </article>
+          <article class="site-principle" data-reveal>
+            <span>03 / Ownership</span>
+            <h4>Files in your project</h4>
+            <p>Media analysis and export are local, and no account is required. Network activity still exists for sources, dependencies, updates and explicitly configured extras.</p>
+          </article>
+        </div>
+
+        <div class="site-guide-subsection site-about__block" id="privacy" aria-labelledby="site-privacy-title" data-reveal>
+          <span class="site-guide-kicker">Privacy philosophy</span>
+          <h3 id="site-privacy-title">Honest boundaries, not absolute promises.</h3>
+          <p>Verified source review shows that video analysis and encoding run locally, with media stored in the project's own data areas. The source does not show a hosted video processor. It would be misleading, however, to say that the application makes no network requests or collects zero data in every configuration.</p>
+          <div class="site-privacy-grid">
+            <div class="site-privacy-item"><strong>Local by design</strong><p>Uploaded media, generated clips and local speech recognition are handled on the computer. No hosted media-processing service was found in the reviewed source.</p></div>
+            <div class="site-privacy-item"><strong>User-supplied sources</strong><p>Pasting a YouTube, Twitch or Kick link deliberately fetches that source and, where available, its captions.</p></div>
+            <div class="site-privacy-item"><strong>Dependencies and updates</strong><p>Setup installs packages; startup checks can contact the source repository, and yt-dlp can be upgraded daily unless explicitly disabled. Speech models may download on first use.</p></div>
+            <div class="site-privacy-item"><strong>Optional paths</strong><p>Ollama is contacted locally if installed. Phone mode is off by default and uses a PIN when enabled. Diagnostic sending requires explicit configuration and consent.</p></div>
+            <div class="site-privacy-item"><strong>Local logs</strong><p>Failed jobs and stalled jobs are written to <code>data/errors.log</code>. The diagnostic path redacts URLs, paths, e-mails, IPs and token-like values before optional sharing.</p></div>
+            <div class="site-privacy-item"><strong>What is not claimed</strong><p>No first-party analytics or crash-report SDK was found, but “nothing ever leaves the PC”, “fully offline” and “zero data collected” are not claims made by this page.</p></div>
+          </div>
+        </div>
+
+        <div class="site-guide-subsection site-about__block" id="credits" aria-labelledby="site-credits-title" data-reveal>
+          <span class="site-guide-kicker">Credits &amp; licensing</span>
+          <h3 id="site-credits-title">Attribution without inventing a settled licence.</h3>
+          <p>Repository files conflict. <code>LICENSE</code> and the project README say MIT, while <code>NOTICE</code>, <code>CONTRIBUTING.md</code> and <code>CLA.md</code> describe AGPL-3.0 and dual licensing. No AGPL licence text was found in the checked repository files. This website reports the conflict rather than choosing a licence on the project's behalf.</p>
+          <div class="site-credit-grid">
+            <div class="site-credit-item"><strong>Project attribution</strong><p><code>LICENSE</code> states: MIT License, Copyright (c) 2026 Ajay K Meena and NeonClipping contributors. <code>NOTICE</code> states Copyright (c) 2026 Ajay K Meena and AGPL-3.0.</p></div>
+            <div class="site-credit-item"><strong>Tools named by the project</strong><p>The README credits FFmpeg, yt-dlp, FastAPI, faster-whisper, OpenCV, Ollama and design ideas studied from several open clippers. This page does not assign licence terms that the repository does not state.</p></div>
+            <div class="site-credit-item"><strong>YuNet face model</strong><p>The project states that the bundled YuNet face detector model is MIT-licensed. No separate licence file accompanies the model folder, so the statement is repeated as project attribution, not independent verification.</p></div>
+            <div class="site-credit-item"><strong>Unresolved provenance</strong><p>No licence files were found for bundled Whisper weights or some third-party distributions. Adapted-code notices reference files that are not present in this checkout, so their scope cannot be confirmed here.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-faq site-guide-section" id="faq" aria-labelledby="site-faq-title">
+      <div class="site-guide-inner">
+        <div class="site-section-head site-guide-head" data-reveal>
+          <span class="site-section-head__eyebrow">FAQ</span>
+          <h2 id="site-faq-title">Clear answers, without the hype.</h2>
+          <p>These answers reflect the verified workflow and its documented limits. Use the native expandable controls with a pointer, keyboard or assistive technology.</p>
+        </div>
+
+        <div class="site-faq__list">
+          <details><summary>What does SecretClipping do?</summary><p>It reviews a long local MP4 or supported link, proposes candidate moments, and lets you edit and export short vertical MP4 clips with captions on your own computer.</p></details>
+          <details><summary>What are the system requirements?</summary><p>The verified Windows path uses 64-bit Windows, a B: drive, roughly 6 GB of free space, PowerShell 5.1+, Python 3.10–3.13 and FFmpeg/ffprobe. GPU acceleration, Ollama and Node/Deno are optional.</p></details>
+          <details><summary>Which videos can I import?</summary><p>Local MP4 uploads and YouTube, Twitch or Kick links are the documented options. Live sessions accept YouTube Live and Twitch links while the stream is active. Do not assume arbitrary codecs or hosts are supported.</p></details>
+          <details><summary>Does processing happen locally?</summary><p>Video analysis, caption recognition and encoding run on the computer. Link import, dependency installation, update checks and optional model downloads still use the network.</p></details>
+          <details><summary>How are moments discovered?</summary><p>Candidates come from transcript phrases, loudness changes, raised voice and, in Deep mode, motion and cut density. An optional local model can read transcript context. Results are heuristic candidates, not guaranteed viral predictions.</p></details>
+          <details><summary>Can I edit captions?</summary><p>Yes. Words are timed and editable, five styles are available, and SRT, ASS or WebVTT can be imported. SRT and WebVTT can be exported with the clip. Accuracy and script rendering depend on the source and installed fonts.</p></details>
+          <details><summary>What editing controls exist after generation?</summary><p>The saved-clip editor includes eleven layouts, speaker size, facecam placement, caption words and style, plus trim controls. Changes can apply to one clip or the saved clips from the same source.</p></details>
+          <details><summary>Can it separate facecam from gameplay?</summary><p>Yes. You can use presets, draw face and gameplay boxes manually, and adjust the speaker size. The optional automatic finder uses a small local YuNet model and can decline when uncertain.</p></details>
+          <details><summary>Where do exported files go?</summary><p>MP4 and subtitle files are written into the local project data area. The library shows the latest version while previous exports are kept. No account, upload or auto-posting is involved.</p></details>
+          <details><summary>Is there a Setup.exe or download here?</summary><p>No. The repository contains a plain-text <code>NeonClipping-Setup.bat</code> bootstrapper and source scripts. This website does not offer a verified release package.</p></details>
+          <details><summary>What should I check when something fails?</summary><p>Check the B: drive, free space, Python version, FFmpeg availability and source type. YouTube bot checks have documented options including Upload video and explicit cookie settings. Review the local <code>data/errors.log</code> for redacted diagnostics.</p></details>
+          <details><summary>How do updates work?</summary><p>The app can check from its open page and apply an available update when no clip job is busy. It is not a background updater. Git checkouts are never updated in place; use <code>git pull</code>.</p></details>
+          <details><summary>How do I remove it?</summary><p>Delete the install folder and Desktop shortcut, after deciding what to keep from local data and models. Optional tools installed alongside the app may remain.</p></details>
+          <details><summary>Is it completely private and offline?</summary><p>Media processing is local, but “fully offline” and “zero data” are not accurate blanket claims. Source fetching, update and dependency checks, first-use model downloads, optional LAN mode and optional configured diagnostics are all part of the verified architecture.</p></details>
+          <details><summary>What are the main limitations?</summary><p>Heuristics do not recognise complete events, caption accuracy follows the source, Deep mode can be slow on long streams, live work needs the computer awake and online, and there is no posting, scheduling, account or support guarantee.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="site-download site-download--partD" id="download" aria-labelledby="site-download-title" data-reveal>
+      <div class="site-download__inner">
+        <span class="site-section-head__eyebrow">Download</span>
+
+        <div class="site-download__layout">
+          <div class="site-download__intro">
+            <span class="site-download__version">Verified release · v1.1.0</span>
+            <h2 id="site-download-title">Get the local studio, honestly packaged.</h2>
+            <p>The latest published GitHub release is v1.1.0. Its real assets are setup scripts, not a compiled installer. These links go directly to the verified release files; this static website hosts no download file of its own.</p>
+            <dl class="site-download__facts">
+              <div class="site-download__fact">
+                <dt>Release</dt>
+                <dd>v1.1.0</dd>
+              </div>
+              <div class="site-download__fact">
+                <dt>Published</dt>
+                <dd>21 November 2026</dd>
+              </div>
+              <div class="site-download__fact">
+                <dt>Package status</dt>
+                <dd><span class="site-download__status">No ZIP, MSI or EXE package</span></dd>
+              </div>
+              <div class="site-download__fact">
+                <dt>Asset verification</dt>
+                <dd>Size and SHA-256 matched downloaded bytes</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="site-download__visual" aria-hidden="true">
+            <span class="site-download__plinth"></span>
+            <span class="site-download__prism"></span>
+            <span class="site-download__chip">SC</span>
+            <span class="site-download__spark site-download__spark--a"></span>
+            <span class="site-download__spark site-download__spark--b"></span>
+            <span class="site-download__spark site-download__spark--c"></span>
+          </div>
+        </div>
+
+        <div class="site-download__assets" aria-label="Verified release assets">
+          <article class="site-release-card" data-download-asset="setup-bat">
+            <span class="site-release-card__tag">Windows · setup script</span>
+            <h3>NeonClipping-Setup.bat</h3>
+            <p>Starts the documented Windows setup path. It checks the PC and installs the local studio into <code>B:\SecretClipping\installed</code>.</p>
+            <dl>
+              <div><dt>File size</dt><dd>870 bytes</dd></div>
+              <div><dt>SHA-256</dt><dd><code>1352D062DAAA3969F21BBC85F2705253AFF836A553842817DFEEB122BC4C4194</code></dd></div>
+            </dl>
+            <a class="site-download__button" href="https://github.com/iamajmeena/neonclipping/releases/download/v1.1.0/NeonClipping-Setup.bat" rel="noopener noreferrer">Download setup script</a>
+          </article>
+
+          <article class="site-release-card" data-download-asset="install-ps1">
+            <span class="site-release-card__tag">Windows · PowerShell</span>
+            <h3>install.ps1</h3>
+            <p>The PowerShell installer used by the Windows setup path. It is a script asset, not a compiled installer.</p>
+            <dl>
+              <div><dt>File size</dt><dd>16,487 bytes</dd></div>
+              <div><dt>SHA-256</dt><dd><code>C89E64B4F6B530F7F3CEB714728FED90B57F9F645C9A4134AB9B62E2A3DAD802</code></dd></div>
+            </dl>
+            <a class="site-download__button" href="https://github.com/iamajmeena/neonclipping/releases/download/v1.1.0/install.ps1" rel="noopener noreferrer">Download PowerShell script</a>
+          </article>
+
+          <article class="site-release-card" data-download-asset="install-sh">
+            <span class="site-release-card__tag">Linux / macOS · shell</span>
+            <h3>install.sh</h3>
+            <p>The documented Unix setup script. The repository notes that the Mac path is not yet tested by the maintainer.</p>
+            <dl>
+              <div><dt>File size</dt><dd>3,384 bytes</dd></div>
+              <div><dt>SHA-256</dt><dd><code>ED7D1A679372ED32BC6C39ACF62318B4D7FACD70E149BE0E3998D9EDEC860C11</code></dd></div>
+            </dl>
+            <a class="site-download__button" href="https://github.com/iamajmeena/neonclipping/releases/download/v1.1.0/install.sh" rel="noopener noreferrer">Download shell script</a>
+          </article>
+        </div>
+
+        <div class="site-download__zip-note">
+          <strong>No ZIP release package is published.</strong>
+          <p>There is no fake ZIP button here. The assets above are the genuine release files; the repository setup guide remains the supported way to install and launch the app.</p>
+        </div>
+
+        <div class="site-download__requirements">
+          <h3>Actual documented requirements</h3>
+          <ul>
+            <li>64-bit Windows</li>
+            <li>B: drive</li>
+            <li>PowerShell 5.1+</li>
+            <li>Python 3.10–3.13</li>
+            <li>FFmpeg / ffprobe on PATH</li>
+            <li>Optional NVIDIA GPU, Ollama, Node or Deno</li>
+          </ul>
+        </div>
+
+        <p class="site-download__small">Checksums were verified from the actual downloaded asset bytes against the release metadata. They describe this v1.1.0 release only.</p>
+
+        <div class="site-download__links">
+          <a class="site-text-link" href="#getting-started">Read the verified seven-step setup guide</a>
+          <a class="site-text-link" href="https://github.com/iamajmeena/neonclipping/releases/tag/v1.1.0" rel="noopener noreferrer">View release notes</a>
+          <a class="site-text-link" href="#faq">Download FAQ</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <span>SecretClipping — a local creative studio for short-form clips.</span>
+      <nav aria-label="Footer navigation">
+        <a href="#top">Home</a>
+        <a href="#features">Features</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#workflow">How It Works</a>
+        <a href="#getting-started">Getting Started</a>
+        <a href="#documentation">Documentation</a>
+        <a href="#about">About</a>
+        <a href="#faq">FAQ</a>
+        <a href="#download">Download</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

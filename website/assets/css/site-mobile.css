@@ -1,0 +1,324 @@
+/* Phase 11 Part E — mobile-first responsive refinement for the independent website. */
+/* Additive website-only layer. Uses existing Part A --site-* tokens. No application styles or runtime coupling. */
+
+@media (max-width: 1180px) {
+  .site-brand,
+  .site-nav-toggle {
+    min-height: 46px;
+  }
+
+  .site-nav a,
+  .site-doc-nav a,
+  .site-doc-results a,
+  .site-text-link,
+  .site-footer a,
+  .site-faq summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+  }
+
+  .site-doc-search input {
+    height: 46px;
+  }
+
+  .site-download__button,
+  .site-hero__actions .site-button {
+    min-height: 48px;
+  }
+
+  .site-doc-nav a {
+    padding: 8px 11px;
+  }
+
+  .site-text-link {
+    padding-block: 3px;
+  }
+
+  .site-footer a {
+    justify-content: center;
+    min-width: 44px;
+    padding-block: 4px;
+  }
+}
+
+@media (max-width: 860px) {
+  .site-hero {
+    padding-top: clamp(40px, 7vw, 64px);
+    padding-bottom: clamp(54px, 8vw, 76px);
+  }
+
+  .site-hero__inner {
+    gap: 32px;
+  }
+
+  .site-hero h1 {
+    max-width: none;
+    margin-bottom: 18px;
+  }
+
+  .site-hero__lede {
+    margin-bottom: 26px;
+  }
+
+  .site-hero__note {
+    font-size: 12px;
+  }
+
+  .site-ambient {
+    filter: blur(34px);
+    opacity: 0.48;
+  }
+
+  .site-stage {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    grid-template-areas:
+      "source core"
+      "one two"
+      "three three";
+    gap: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .site-source { grid-area: source; }
+  .site-core { grid-area: core; }
+  .site-clip--one { grid-area: one; }
+  .site-clip--two { grid-area: two; }
+  .site-clip--three { grid-area: three; }
+
+  .site-core {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 200px);
+    margin: 0;
+  }
+
+  .site-clip--one,
+  .site-clip--two,
+  .site-clip--three {
+    justify-self: center;
+    width: min(100%, 220px);
+    margin: 0;
+  }
+
+  .site-clip--one { width: min(100%, 210px); }
+  .site-clip--two { width: min(100%, 190px); }
+  .site-clip--three { width: min(100%, 200px); }
+
+  .site-clip__frame {
+    aspect-ratio: 3 / 4;
+  }
+
+  .site-stage .site-glass {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 12px 28px rgba(37, 54, 72, 0.1);
+    backdrop-filter: blur(6px) saturate(1.08);
+    -webkit-backdrop-filter: blur(6px) saturate(1.08);
+  }
+
+  .site-source__foot {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+
+  .site-source__scan {
+    margin-left: 0;
+  }
+
+  .site-core__label {
+    bottom: -18px;
+    font-size: 7px;
+    letter-spacing: 0.1em;
+  }
+
+  .site-showcase__spotlight,
+  .site-compare {
+    gap: 24px;
+  }
+
+  .site-compare__frame {
+    width: min(100%, 340px);
+  }
+
+  .site-compare__handle i {
+    width: 38px;
+    height: 38px;
+  }
+
+  .guide-command {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .site-doc-nav {
+    gap: 4px;
+  }
+
+  .site-footer nav {
+    gap: 8px 14px;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-hero {
+    padding-top: 40px;
+    padding-bottom: 56px;
+  }
+
+  .site-hero h1 {
+    font-size: clamp(36px, 10.2vw, 52px);
+    line-height: 1.05;
+  }
+
+  .site-hero__lede {
+    font-size: 15px;
+    line-height: 1.58;
+  }
+
+  .site-pills {
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .site-pills li {
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+
+  .site-stage {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    grid-template-areas:
+      "source core"
+      "one two"
+      "three three";
+    gap: 10px;
+  }
+
+  .site-source {
+    padding: 10px;
+  }
+
+  .site-source__head,
+  .site-source__foot,
+  .site-source__timeline {
+    font-size: 8px;
+  }
+
+  .site-source__timeline {
+    gap: 4px;
+    margin: 9px 0 7px;
+  }
+
+  .site-source__timeline span {
+    height: 6px;
+  }
+
+  .site-core {
+    width: min(100%, 150px);
+  }
+
+  .site-clip {
+    padding: 7px;
+    border-radius: 16px;
+  }
+
+  .site-clip--one { width: min(100%, 170px); }
+  .site-clip--two { width: min(100%, 160px); }
+  .site-clip--three { width: min(100%, 190px); }
+
+  .site-clip__meta {
+    padding: 7px 1px 1px;
+    font-size: 7px;
+  }
+
+  .site-stage__caption {
+    font-size: 8px;
+  }
+
+  .site-footer__inner {
+    gap: 12px;
+    justify-items: start;
+  }
+}
+
+@media (max-width: 380px) {
+  .site-header__inner,
+  .site-hero__inner,
+  .site-footer__inner {
+    width: min(100% - 28px, 1320px);
+  }
+
+  .site-hero h1 {
+    font-size: 36px;
+  }
+
+  .site-hero__actions {
+    gap: 10px;
+  }
+
+  .site-stage {
+    gap: 8px;
+  }
+
+  .site-core {
+    width: min(100%, 92px);
+  }
+
+  .site-core__label {
+    bottom: -14px;
+    font-size: 6px;
+  }
+
+  .site-clip--three {
+    width: min(100%, 176px);
+  }
+}
+
+@media (max-height: 460px) and (orientation: landscape) and (max-width: 932px) {
+  .site-hero {
+    padding-top: 32px;
+    padding-bottom: 44px;
+  }
+
+  .site-hero__inner {
+    gap: 22px;
+  }
+
+  .site-stage {
+    max-width: 620px;
+    gap: 10px;
+  }
+
+  .site-clip--one,
+  .site-clip--two,
+  .site-clip--three {
+    width: min(100%, 180px);
+  }
+}
+
+@media (hover: none) {
+  .site-button:hover,
+  .site-category:hover,
+  .site-release-card:hover,
+  .site-download__button:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-stage [data-float],
+  .site-download__prism {
+    animation: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-stage .site-glass,
+  .site-brand__mark,
+  .site-nav-toggle {
+    background: var(--site-solid);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
